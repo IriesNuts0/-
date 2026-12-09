@@ -71,14 +71,23 @@ def render_pages():
     hero = pdf[0].render(scale=1.1).to_pil().convert("RGB")
     hero.save(os.path.join(PUB, "cover.jpg"), quality=88, optimize=True)
 
-    # HD-версии для полноэкранного просмотра
+    # HD-версии для просмотра (2200 px по ширине)
     hd_dir = os.path.join(PUB, "hd")
     os.makedirs(hd_dir, exist_ok=True)
     for i in range(n):
         page = pdf[i]
-        scale = 1400 / page.get_size()[0]
+        scale = 2200 / page.get_size()[0]
         img = page.render(scale=scale).to_pil().convert("RGB")
-        img.save(os.path.join(hd_dir, f"{i+1:02d}.jpg"), quality=84, optimize=True, progressive=True)
+        img.save(os.path.join(hd_dir, f"{i+1:02d}.jpg"), quality=85, optimize=True, progressive=True)
+
+    # сверхчёткие версии для увеличения (3000 px) — по требованию, не все сразу
+    ultra_dir = os.path.join(PUB, "ultra")
+    os.makedirs(ultra_dir, exist_ok=True)
+    for i in range(n):
+        page = pdf[i]
+        scale = 3000 / page.get_size()[0]
+        img = page.render(scale=scale).to_pil().convert("RGB")
+        img.save(os.path.join(ultra_dir, f"{i+1:02d}.jpg"), quality=86, optimize=True, progressive=True)
     return thumbs
 
 
@@ -305,7 +314,7 @@ def build_html(thumbs):
   <section id="view">
     <div class="sec-head">
       <h2>Смотреть PDF</h2>
-      <p>листайте прямо здесь · <a class="dl" href="viewer.html" target="_blank">открыть на весь экран</a></p>
+      <p>листайте прямо здесь · <a class="dl" href="viewer.html">открыть на весь экран</a></p>
     </div>
     <div class="reader">
       <div class="rbar">
@@ -314,7 +323,7 @@ def build_html(thumbs):
         <button class="rbtn" id="next" aria-label="Вперёд">→</button>
         <select id="jump" class="rsel" aria-label="Перейти к странице"></select>
         <a class="rbtn wide" id="full" href="hd/01.jpg" target="_blank" rel="noopener">Открыть крупно</a>
-        <a class="rbtn wide" href="viewer.html" target="_blank">Во весь экран</a>
+        <a class="rbtn wide" href="viewer.html">Во весь экран</a>
         <a class="rbtn wide accent" href="prompt-studio.pdf?download=1" download="Промпт-студия.pdf">Скачать PDF</a>
       </div>
       <div class="rstage" id="rstage">
@@ -414,37 +423,42 @@ VIEWER_HTML = """<!DOCTYPE html>
 <style>
   :root { --ink:#14151a; --paper:#f7f4ed; --accent:#ff4d2e; --deep:#1b2340; }
   * { box-sizing: border-box; }
-  html, body { margin: 0; height: 100%; background: #101116; color: #fff;
+  html, body { margin: 0; height: 100%; overflow: hidden; background: #101116; color: #fff;
     font-family: 'Manrope', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Arial, sans-serif; }
-  .bar { position: fixed; inset: 0 0 auto 0; height: 56px; display: flex; align-items: center;
-    gap: 8px; padding: 0 12px; background: rgba(16,17,22,.94); backdrop-filter: blur(8px);
-    border-bottom: 1px solid rgba(255,255,255,.10); z-index: 10; }
-  .bar .brand { font-size: 11px; font-weight: 800; letter-spacing: .16em; margin-right: 8px; }
+  .bar { position: fixed; inset: 0 0 auto 0; height: 54px; display: flex; align-items: center;
+    gap: 7px; padding: 0 10px; background: rgba(16,17,22,.96); border-bottom: 1px solid rgba(255,255,255,.10); z-index: 10; }
+  .bar .brand { font-size: 10px; font-weight: 800; letter-spacing: .16em; margin-right: 6px; white-space: nowrap; }
   .bar .brand b { color: var(--accent); }
-  button, select { font-family: inherit; font-size: 13px; font-weight: 600; color: #fff;
+  button, select { font-family: inherit; font-size: 12.5px; font-weight: 600; color: #fff;
     background: rgba(255,255,255,.08); border: 1px solid rgba(255,255,255,.14);
-    border-radius: 5px; padding: 8px 12px; cursor: pointer; }
-  button:hover, select:hover { background: rgba(255,255,255,.16); }
+    border-radius: 5px; padding: 8px 11px; cursor: pointer; white-space: nowrap; }
+  button:hover, select:hover { background: rgba(255,255,255,.17); }
   button.primary { background: var(--accent); border-color: var(--accent); }
-  select { max-width: 240px; }
+  button.primary:hover { background: #e63f1f; }
+  select { max-width: 210px; }
   select option { color: #14151a; background: #fff; }
-  .pos { font-size: 12px; letter-spacing: .1em; min-width: 70px; text-align: center; opacity: .7; }
+  .pos { font-size: 12px; letter-spacing: .1em; min-width: 64px; text-align: center; opacity: .72; }
   .spacer { margin-left: auto; }
-  .stage { position: absolute; inset: 56px 0 0 0; overflow: auto; display: flex;
-    align-items: flex-start; justify-content: center; padding: 22px; }
+  .stage { position: absolute; inset: 54px 0 0 0; overflow: auto; display: flex;
+    align-items: flex-start; justify-content: center; padding: 18px; }
   .stage img { display: block; background: #fff; box-shadow: 0 20px 60px rgba(0,0,0,.55);
-    max-width: 100%; height: auto; transition: width .15s ease; cursor: zoom-in; }
-  .zone { position: fixed; top: 56px; bottom: 0; width: 15%; z-index: 5; cursor: pointer;
-    opacity: 0; transition: opacity .15s; display: flex; align-items: center; justify-content: center;
-    font-size: 42px; color: rgba(255,255,255,.85); background: linear-gradient(90deg, rgba(0,0,0,.35), transparent); }
-  .zone.right { right: 0; left: auto; background: linear-gradient(270deg, rgba(0,0,0,.35), transparent); }
-  .zone.left { left: 0; }
+    max-width: 100%; height: auto; cursor: zoom-in; }
+  .zone { position: fixed; top: 54px; bottom: 0; width: 14%; z-index: 5; cursor: pointer; opacity: 0;
+    transition: opacity .15s; display: flex; align-items: center; justify-content: center;
+    font-size: 40px; color: #fff; }
+  .zone.left { left: 0; background: linear-gradient(90deg, rgba(0,0,0,.4), transparent); }
+  .zone.right { right: 0; background: linear-gradient(270deg, rgba(0,0,0,.4), transparent); }
   .zone:hover { opacity: 1; }
-  .hint { position: fixed; bottom: 10px; left: 50%; transform: translateX(-50%);
-    font-size: 11px; color: rgba(255,255,255,.42); white-space: nowrap; }
-  @media (max-width: 760px) {
-    .bar .brand, select { display: none; }
-    .stage { padding: 8px; inset: 56px 0 0 0; }
+  .hint { position: fixed; bottom: 8px; left: 50%; transform: translateX(-50%); font-size: 11px;
+    color: rgba(255,255,255,.40); white-space: nowrap; z-index: 6; }
+  body.theater .bar { display: none; }
+  body.theater .stage { inset: 0 0 0 0; padding: 0; }
+  body.theater .zone { top: 0; }
+  body.theater .hint { color: rgba(255,255,255,.30); }
+  .exit { position: fixed; top: 12px; right: 14px; z-index: 20; display: none; }
+  body.theater .exit { display: block; }
+  @media (max-width: 820px) {
+    .bar .brand, select, .brand-wrap { display: none; }
   }
 </style>
 </head>
@@ -457,40 +471,52 @@ VIEWER_HTML = """<!DOCTYPE html>
   <span class="pos" id="pos">01 / 59</span>
   <select id="jump" title="Выбрать страницу"></select>
   <span class="spacer"></span>
-  <button id="zoomout" title="Уменьшить (‑)">−</button>
+  <button id="zoomout" title="Уменьшить (−)">−</button>
   <button id="zoomin" title="Увеличить (+)">+</button>
   <button id="fit" title="По ширине окна">По ширине</button>
-  <button id="fullscreen" title="Полный экран (F)">⛶</button>
+  <button id="real" title="100% (реальный размер)">1:1</button>
+  <select id="quality" title="Качество страницы">
+    <option value="hd">HD · 2200 px</option>
+    <option value="ultra" selected>Максимум · 3000 px</option>
+  </select>
+  <button id="theater" title="Развернуть во всё окно (F)">⛶ Во весь экран</button>
   <button class="primary" id="download">Скачать PDF</button>
 </div>
 
-<div class="stage" id="stage"><img id="page" src="hd/01.jpg" alt="Страница 1"></div>
+<div class="exit"><button id="exitbtn">✕ Выйти из полного экрана</button></div>
+
+<div class="stage" id="stage"><img id="page" src="ultra/01.jpg" alt="Страница 1"></div>
 <div class="zone left" id="zprev">‹</div>
 <div class="zone right" id="znext">›</div>
-<div class="hint">← → листать · + / − масштаб · F на весь экран · двойной клик — по ширине</div>
+<div class="hint">← → листать · + / − масштаб · 1:1 реальный размер · F во весь экран · двойной клик — увеличить</div>
 
 <script>
 (function () {
-  var total = __TOTAL__, cur = 1, zoom = 0;   // 0 = по ширине
+  var total = __TOTAL__, cur = 1, zoom = 0, dir = 'ultra';
   var img = document.getElementById('page');
   var stage = document.getElementById('stage');
   var pos = document.getElementById('pos');
   var jump = document.getElementById('jump');
+  var qsel = document.getElementById('quality');
   var titles = __TITLES__;
+  var srcFor = function (n, d) { return d + '/' + pad(n) + '.jpg'; };
+
   function pad(n) { return (n < 10 ? '0' : '') + n; }
   function applyZoom() {
     if (zoom === 0) { img.style.width = ''; img.style.maxWidth = '100%'; }
-    else { img.style.maxWidth = 'none'; img.style.width = zoom + 'px'; }
+    else { img.style.maxWidth = 'none'; img.style.width = Math.round(zoom) + 'px'; }
   }
   function show(n, keepZoom) {
     cur = Math.min(total, Math.max(1, n));
-    img.src = 'hd/' + pad(cur) + '.jpg';
+    img.src = srcFor(cur, dir);
     img.alt = 'Страница ' + cur;
     pos.textContent = pad(cur) + ' / ' + total;
     jump.value = String(cur);
-    if (!keepZoom) { zoom = 0; applyZoom(); stage.scrollTop = 0; }
-    try { location.hash = 'page' + cur; } catch (e) {}
+    if (!keepZoom) { zoom = 0; applyZoom(); stage.scrollTop = 0; stage.scrollLeft = 0; }
+    try { history.replaceState(null, '', '#page' + cur); } catch (e) {}
   }
+  function zoomTo(px) { zoom = px; applyZoom(); }
+
   for (var i = 1; i <= total; i++) {
     var o = document.createElement('option');
     o.value = String(i);
@@ -502,36 +528,51 @@ VIEWER_HTML = """<!DOCTYPE html>
   document.getElementById('zprev').onclick = function () { show(cur - 1); };
   document.getElementById('znext').onclick = function () { show(cur + 1); };
   jump.onchange = function () { show(parseInt(jump.value, 10) || 1); };
+  qsel.onchange = function () { dir = qsel.value; show(cur, true); };
+
   document.getElementById('zoomin').onclick = function () {
-    zoom = zoom === 0 ? img.naturalWidth : Math.round(zoom * 1.3); applyZoom();
+    zoomTo(zoom === 0 ? img.naturalWidth : zoom * 1.35);
   };
   document.getElementById('zoomout').onclick = function () {
-    zoom = zoom === 0 ? Math.round(img.naturalWidth * 0.7) : Math.round(zoom / 1.3);
-    if (zoom < 400) zoom = 0; applyZoom();
+    var base = zoom === 0 ? img.naturalWidth : zoom;
+    var next = base / 1.35;
+    zoomTo(next < 500 ? 0 : next);
   };
-  document.getElementById('fit').onclick = function () { zoom = 0; applyZoom(); };
-  img.ondblclick = function () { zoom = zoom === 0 ? img.naturalWidth : 0; applyZoom(); };
+  document.getElementById('fit').onclick = function () { zoomTo(0); };
+  document.getElementById('real').onclick = function () { zoomTo(img.naturalWidth); };
+
+  img.ondblclick = function () {
+    if (zoom === 0) { zoomTo(img.naturalWidth); } else { zoomTo(0); }
+  };
   img.onclick = function () { if (zoom === 0) show(cur + 1); };
+
+  // «Во весь экран» без Fullscreen API — разворот на всё окно.
+  // Работает в iframe, где requestFullscreen заблокирован.
+  function setTheater(on) {
+    document.body.classList.toggle('theater', on);
+    zoomTo(0);
+    window.scrollTo(0, 0);
+  }
+  document.getElementById('theater').onclick = function () { setTheater(true); };
+  document.getElementById('exitbtn').onclick = function () { setTheater(false); };
+
   document.getElementById('download').onclick = function () {
     location.href = 'prompt-studio.pdf?download=1';
   };
-  document.getElementById('fullscreen').onclick = function () {
-    var el = document.documentElement;
-    if (!document.fullscreenElement) {
-      (el.requestFullscreen || el.webkitRequestFullscreen || function(){}).call(el);
-    } else {
-      (document.exitFullscreen || document.webkitExitFullscreen || function(){}).call(document);
-    }
-  };
+
   document.addEventListener('keydown', function (e) {
     if (e.key === 'ArrowRight' || e.key === ' ' || e.key === 'PageDown') { e.preventDefault(); show(cur + 1); }
     if (e.key === 'ArrowLeft' || e.key === 'PageUp') { e.preventDefault(); show(cur - 1); }
     if (e.key === '+' || e.key === '=') document.getElementById('zoomin').click();
     if (e.key === '-') document.getElementById('zoomout').click();
-    if (e.key === 'f' || e.key === 'F') document.getElementById('fullscreen').click();
+    if (e.key === 'f' || e.key === 'F') setTheater(!document.body.classList.contains('theater'));
+    if (e.key === 'Escape') setTheater(false);
     if (e.key === 'Home') show(1);
     if (e.key === 'End') show(total);
+    if (e.key === '0') zoomTo(0);
+    if (e.key === '1') zoomTo(img.naturalWidth);
   });
+
   var m = /^#page(\\d+)$/.exec(location.hash);
   show(m ? parseInt(m[1], 10) : 1);
 })();
@@ -539,7 +580,6 @@ VIEWER_HTML = """<!DOCTYPE html>
 </body>
 </html>
 """
-
 READER_SCRIPT = """
 <script>
 (function () {
