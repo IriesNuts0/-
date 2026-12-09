@@ -1,0 +1,4 @@
+venv/
+preview/
+*.tmp
+__pycache__/
