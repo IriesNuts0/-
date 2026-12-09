@@ -108,6 +108,9 @@ def build_html(thumbs):
             f'<span class="meta">{badge}{sub}</span></a>'
         )
 
+    import json
+    titles = {str(n): (PAGE_TITLES.get(n) or page_label(n)) for n in range(1, len(thumbs) + 1)}
+    titles_js = json.dumps(titles, ensure_ascii=False)
     chapters_html = "".join(
         f'<a class="chap" href="prompt-studio.pdf#page={start}" target="_blank">'
         f'<span class="cnum">{num}</span><span class="cname">{html.escape(title)}</span>'
@@ -115,7 +118,7 @@ def build_html(thumbs):
         for num, title, start in CHAPTERS
     )
 
-    return f"""<!DOCTYPE html>
+    html_out = f"""<!DOCTYPE html>
 <html lang="ru">
 <head>
 <meta charset="utf-8">
@@ -183,12 +186,24 @@ def build_html(thumbs):
   .sec-head p {{ margin: 0; color: var(--mute); font-size: 13px; }}
 
   /* просмотрщик */
-  .viewer {{
-    border: 1px solid var(--line); border-radius: 8px; overflow: hidden; background: #fff;
-    height: 78vh; min-height: 520px;
-  }}
-  .viewer iframe {{ width: 100%; height: 100%; border: 0; display: block; }}
-  .viewer-fallback {{ display: none; padding: 40px; text-align: center; color: #4a4b52; }}
+  .reader {{ border: 1px solid var(--line); border-radius: 8px; overflow: hidden; background: var(--paper-2); }}
+  .rbar {{ display: flex; align-items: center; gap: 8px; padding: 10px 12px; background: #fff;
+    border-bottom: 1px solid var(--line); flex-wrap: wrap; }}
+  .rbtn {{ border: 1px solid var(--line); background: #fff; border-radius: 5px; padding: 9px 13px;
+    font-size: 13px; font-weight: 700; cursor: pointer; font-family: inherit; color: var(--ink); }}
+  .rbtn:hover {{ border-color: var(--ink); }}
+  .rbtn.wide {{ padding: 9px 14px; }}
+  .rbtn.accent {{ background: var(--accent); border-color: var(--accent); color: #fff; }}
+  .rbtn.accent:hover {{ background: #e63f1f; border-color: #e63f1f; }}
+  .rlabel {{ font-size: 12px; font-weight: 700; letter-spacing: .1em; color: var(--mute);
+    min-width: 66px; text-align: center; }}
+  .rsel {{ margin-left: auto; border: 1px solid var(--line); border-radius: 5px; padding: 9px 8px;
+    font-family: inherit; font-size: 12px; background: #fff; color: var(--ink); max-width: 190px; }}
+  .rstage {{ display: flex; justify-content: center; padding: 22px 16px; min-height: 420px;
+    cursor: zoom-in; }}
+  .rstage img {{ max-height: 74vh; max-width: 100%; width: auto; height: auto; display: block;
+    box-shadow: 0 14px 36px rgba(20,21,26,.16); background: #fff; }}
+  .rhint {{ font-size: 11.5px; color: var(--mute); padding: 0 14px 14px; text-align: center; }}
 
   /* главы */
   .chaps {{ display: grid; grid-template-columns: repeat(2, 1fr); gap: 0 30px; }}
@@ -229,7 +244,9 @@ def build_html(thumbs):
     h1 {{ font-size: 38px; }}
     .chaps {{ grid-template-columns: 1fr; }}
     .nav .links {{ display: none; }}
-    .viewer {{ height: 66vh; }}
+    .rstage {{ padding: 14px 10px; min-height: 300px; }}
+    .rstage img {{ max-height: 60vh; }}
+    .rsel {{ display: none; }}
   }}
 </style>
 </head>
@@ -244,7 +261,8 @@ def build_html(thumbs):
       <a href="#pages">Страницы</a>
       <a href="#files">Скачать</a>
     </nav>
-    <a class="btn btn-primary" href="prompt-studio.pdf" target="_blank">Открыть PDF</a>
+    <a class="btn" href="prompt-studio.pdf?download=1" download="Промпт-студия.pdf">Скачать</a>
+    <a class="btn btn-primary" href="#view">Смотреть PDF</a>
   </div>
 </header>
 
@@ -263,9 +281,9 @@ def build_html(thumbs):
         <div class="stat"><b>A4</b><span>формат</span></div>
       </div>
       <div class="cta">
-        <a class="btn btn-primary" href="prompt-studio.pdf" target="_blank">Посмотреть PDF</a>
-        <a class="btn btn-dark" href="prompt-studio.pdf" download="Промпт-студия.pdf">Скачать PDF</a>
-        <a class="btn" href="prompt-studio-pack.zip" download>Весь комплект (.zip)</a>
+        <a class="btn btn-primary" href="#view">Посмотреть PDF</a>
+        <a class="btn btn-dark" href="prompt-studio.pdf?download=1" download="Промпт-студия.pdf">Скачать PDF</a>
+        <a class="btn" href="prompt-studio-pack.zip?download=1" download>Весь комплект (.zip)</a>
       </div>
       <div class="notice">Полный доступ: файл открывается в браузере, скачивается и листается по страницам.</div>
     </div>
@@ -276,11 +294,22 @@ def build_html(thumbs):
 
   <section id="view">
     <div class="sec-head">
-      <h2>Смотреть PDF целиком</h2>
-      <p>листайте прямо здесь · или <a class="dl" href="prompt-studio.pdf" target="_blank">откройте на весь экран</a></p>
+      <h2>Смотреть PDF</h2>
+      <p>листайте прямо здесь — просмотрщик работает в любом браузере</p>
     </div>
-    <div class="viewer">
-      <iframe src="prompt-studio.pdf#view=FitH" title="Просмотр Промпт-студия"></iframe>
+    <div class="reader">
+      <div class="rbar">
+        <button class="rbtn" id="prev" aria-label="Назад">←</button>
+        <span class="rlabel" id="rlabel">01 / 59</span>
+        <button class="rbtn" id="next" aria-label="Вперёд">→</button>
+        <select id="jump" class="rsel" aria-label="Перейти к странице"></select>
+        <a class="rbtn wide" id="full" href="pages/01.jpg" target="_blank" rel="noopener">Открыть крупно</a>
+        <a class="rbtn wide accent" href="prompt-studio.pdf?download=1" download="Промпт-студия.pdf">Скачать PDF</a>
+      </div>
+      <div class="rstage" id="rstage">
+        <img id="rpage" src="pages/01.jpg" alt="Страница 1">
+      </div>
+      <div class="rhint">Клик по странице — следующая. Работают клавиши ← и →. <a class="dl" href="prompt-studio.pdf" target="_blank">Открыть сам PDF в новой вкладке</a></div>
     </div>
   </section>
 
@@ -313,27 +342,27 @@ def build_html(thumbs):
       <p>всё, что нужно для карточки товара</p>
     </div>
     <div class="files">
-      <a class="file" href="prompt-studio.pdf" download="Промпт-студия.pdf">
+      <a class="file" href="prompt-studio.pdf?download=1" download="Промпт-студия.pdf">
         <span class="ft">Основной продукт</span>
         <span class="fd">PDF, 59 страниц A4, шрифты встроены, готов к печати и работе с экрана.</span>
         <span class="fs">PDF · 372 КБ · <span class="dl">Скачать</span></span>
       </a>
-      <a class="file" href="license.pdf" download="Лицензия.pdf">
+      <a class="file" href="license.pdf?download=1" download="Лицензия.pdf">
         <span class="ft">Лицензия</span>
         <span class="fd">Отдельный документ: что можно и нельзя, QR-код, номер лицензии.</span>
         <span class="fs">PDF · <span class="dl">Скачать</span></span>
       </a>
-      <a class="file" href="cover-store.pdf" download="Обложка.pdf">
+      <a class="file" href="cover-store.pdf?download=1" download="Обложка.pdf">
         <span class="ft">Обложка для магазина</span>
         <span class="fd">1400 × 2000, тёмный фон, акцентный коралловый элемент.</span>
         <span class="fs">PDF · <span class="dl">Скачать</span></span>
       </a>
-      <a class="file" href="description.md" download="Описание-товара.md">
+      <a class="file" href="description.md?download=1" download="Описание-товара.md">
         <span class="ft">Описание товара</span>
         <span class="fd">Заголовки, полное описание, УТП, FAQ, цена и идеи запуска.</span>
         <span class="fs">MARKDOWN · <span class="dl">Открыть</span></span>
       </a>
-      <a class="file" href="prompt-studio-pack.zip" download>
+      <a class="file" href="prompt-studio-pack.zip?download=1" download>
         <span class="ft">Весь комплект</span>
         <span class="fd">PDF + лицензия + обложка + описание + QR в одном архиве.</span>
         <span class="fs">ZIP · <span class="dl">Скачать</span></span>
@@ -349,12 +378,59 @@ def build_html(thumbs):
       <h3>Сделайте первый шаг</h3>
       <p>Один промпт. Один пост. Начните сегодня.</p>
     </div>
-    <a class="btn btn-primary" href="prompt-studio.pdf" target="_blank">Открыть PDF</a>
+    <a class="btn btn-primary" href="prompt-studio.pdf?download=1" download="Промпт-студия.pdf">Скачать PDF</a>
   </div>
 </footer>
 
+__SCRIPT_PLACEHOLDER__
 </body>
 </html>
+"""
+    script = (READER_SCRIPT
+              .replace("__TOTAL__", str(len(thumbs)))
+              .replace("__TITLES__", titles_js))
+    return html_out.replace("__SCRIPT_PLACEHOLDER__", script)
+
+
+
+READER_SCRIPT = """
+<script>
+(function () {
+  var total = __TOTAL__, cur = 1;
+  var img = document.getElementById('rpage');
+  var label = document.getElementById('rlabel');
+  var jump = document.getElementById('jump');
+  var full = document.getElementById('full');
+  var titles = __TITLES__;
+  function pad(n) { return (n < 10 ? '0' : '') + n; }
+  function show(n) {
+    cur = Math.min(total, Math.max(1, n));
+    img.src = 'pages/' + pad(cur) + '.jpg';
+    img.alt = 'Страница ' + cur;
+    label.textContent = pad(cur) + ' / ' + total;
+    full.href = 'pages/' + pad(cur) + '.jpg';
+    full.textContent = 'Стр. ' + cur + ' крупно';
+    jump.value = String(cur);
+    try { history.replaceState(null, '', '#page' + cur); } catch (e) {}
+  }
+  for (var i = 1; i <= total; i++) {
+    var o = document.createElement('option');
+    o.value = String(i);
+    o.textContent = pad(i) + (titles[i] ? ' · ' + titles[i] : '');
+    jump.appendChild(o);
+  }
+  document.getElementById('prev').onclick = function () { show(cur - 1); };
+  document.getElementById('next').onclick = function () { show(cur + 1); };
+  jump.onchange = function () { show(parseInt(jump.value, 10) || 1); };
+  document.getElementById('rstage').onclick = function () { show(cur + 1); };
+  document.addEventListener('keydown', function (e) {
+    if (e.key === 'ArrowRight') show(cur + 1);
+    if (e.key === 'ArrowLeft') show(cur - 1);
+  });
+  var m = /^#page(\\d+)$/.exec(location.hash);
+  show(m ? parseInt(m[1], 10) : 1);
+})();
+</script>
 """
 
 
