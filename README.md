@@ -9,9 +9,17 @@
 |---|---|
 | `Промпт-студия.pdf` | Основной продукт: 59 страниц A4, 10 разделов, 120 промптов |
 | `extras/cover-store.pdf` | Обложка 1400×2000 для карточки товара на маркетплейсе |
-| `extras/Лицензия.pdf` | Отдельный файл лицензии (можно приложить к покупке) |
-| `extras/qr.png` | QR-код для лицензии и упаковки |
+| `extras/qr.png` | QR-код на Telegram для отзывов |
 | `extras/Описание-товара.md` | Тексты для карточки товара: заголовок, описание, УТП, FAQ |
+
+## Контакты
+
+Ник в Telegram задаётся в `src/config.py` (`TELEGRAM_USERNAME`). Он подставляется
+на последнюю страницу PDF, в QR-код и на витрину. После правки пересоберите:
+
+```bash
+venv/bin/python src/build.py && venv/bin/python src/build_extras.py && venv/bin/python src/build_viewer.py
+```
 
 ## Структура издания
 
@@ -39,7 +47,7 @@
 python3 -m venv venv
 venv/bin/pip install reportlab pillow pypdfium2 fonttools qrcode
 venv/bin/python src/build.py          # основной PDF
-venv/bin/python src/build_extras.py   # обложка + лицензия + QR
+venv/bin/python src/build_extras.py   # обложка + QR на Telegram
 ```
 
 Шрифты (Unbounded, Manrope, Golos Text, JetBrains Mono) лежат в `assets/fonts`
@@ -56,5 +64,6 @@ src/
   intro.py          тексты вступления и финала
   content_01..10.py 120 промптов по разделам
   build.py          сборка книги (двухпроходная — для верной нумерации)
-  build_extras.py   обложка магазина, лицензия, QR
+  build_extras.py   обложка магазина, QR
+  config.py         ник в Telegram и ссылки (правятся в одном месте)
 ```

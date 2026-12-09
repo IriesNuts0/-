@@ -14,6 +14,7 @@ from components import rounded_rect, text_width, circle, accent_asterisk, draw_t
 from layout import Page, wrap, bullets, numbered, callout, card
 from prompt_card import draw_card, card_height
 from intro import INTRO
+from config import TELEGRAM_HANDLE, TELEGRAM_URL, TELEGRAM_CHANNEL
 
 import importlib
 SECTIONS = [importlib.import_module(f"content_{i:02d}").SECTION for i in range(1, 11)]
@@ -502,104 +503,93 @@ def final_page(c):
     finish_page(c, p)
 
 
-def license_page(c):
-    p = new_page(c, "Приложение / лицензия")
-    p.eyebrow("Приложение / условия использования", PAGE_H - M_T - 26)
-    y = p.display(["Лицензия", "на использование"], PAGE_H - M_T - 66, size=28, leading=3)
-    c.setFont("Golos", 9.8)
-    c.setFillColor(INK_SOFT)
-    yy = y - 4
-    for line in wrap("Этот документ подтверждает, что вы приобрели право использовать коллекцию "
-                     "«Промпт-студия» в личной и коммерческой работе. Ниже — что можно и чего нельзя.",
-                     "Golos", 9.8, CONTENT_W):
-        c.drawString(M_L, yy, line)
-        yy -= 14.5
-    yy -= 26
+def thanks_page(c):
+    """Финальная страница: спасибо, отзывы в Telegram, QR-код."""
+    p = new_page(c, "Спасибо")
+    p.eyebrow("Спасибо / обратная связь", PAGE_H - M_T - 26)
+    y = p.display(INTRO["thanks_title"], PAGE_H - M_T - 66, size=30, leading=4)
 
-    col = (CONTENT_W - 16) / 2
-    blocks = [
-        ("МОЖНО", DEEP, [
-            "Использовать промпты в личной работе и в работе с клиентами.",
-            "Адаптировать и переписывать тексты под свои задачи.",
-            "Цитировать отдельные промпты в обучении и контенте со ссылкой на коллекцию.",
-            "Использовать как основу для собственных тренингов и консультаций.",
-            "Применять в коммерческих проектах без ограничения по количеству публикаций.",
-        ]),
-        ("НЕЛЬЗЯ", ACCENT, [
-            "Перепродавать PDF целиком или частями как собственный продукт.",
-            "Публиковать файл в открытом доступе, облачных папках или файлообменниках.",
-            "Выдавать коллекцию за свою разработку.",
-            "Раздавать копии коллегам вместо покупки лицензии.",
-            "Продавать доступ к файлу от своего имени.",
-        ]),
-    ]
-    for i, (title, color, items) in enumerate(blocks):
-        bx = M_L + i * (col + 16)
-        bh = 238
-        rounded_rect(c, bx, yy - bh, col, bh, 7, fill=PAPER_DARK, stroke=None)
-        c.setFillColor(color)
-        c.rect(bx, yy - bh, 3.5, bh, fill=1, stroke=0)
-        draw_tracked(c, bx + 16, yy - 20, title, "MonoSemi", 8, color, tracking=2)
-        ly = yy - 42
-        for item in items:
-            for line in wrap(item, "Golos", 8.9, col - 34):
-                c.setFont("Golos", 8.9)
-                c.setFillColor(INK_SOFT)
-                c.drawString(bx + 16, ly, line)
-                ly -= 12.8
-            ly -= 8
+    col_w = (CONTENT_W - 24) / 2
+    yy = y - 2
+    for para in INTRO["thanks_body"]:
+        for line in wrap(para, "Golos", 9.6, col_w):
+            c.setFont("Golos", 9.6)
+            c.setFillColor(INK_SOFT)
+            c.drawString(M_L, yy, line)
+            yy -= 14
 
-    # нижняя часть: реквизиты и версия
-    yy = yy - 238 - 40
+    # карточка Telegram
+    card_y = y - 118
+    card_h = 132
+    rounded_rect(c, M_L, card_y - card_h, CONTENT_W, card_h, 9, fill=DEEP)
+    c.setFont("MonoSemi", 7)
+    draw_tracked(c, M_L + 22, card_y - 24, "НАПИШИТЕ МНЕ", "MonoSemi", 7,
+                 Color(1, 1, 1, 0.5), tracking=2.0)
+    c.setFont("Display", 26)
+    c.setFillColor(PAPER)
+    c.drawString(M_L + 22, card_y - 58, TELEGRAM_HANDLE)
+    c.setFont("Golos", 9)
+    c.setFillColor(Color(1, 1, 1, 0.66))
+    c.drawString(M_L + 22, card_y - 78, "Telegram · личные сообщения")
+    c.setFont("Golos", 8.6)
+    c.setFillColor(Color(1, 1, 1, 0.52))
+    c.drawString(M_L + 22, card_y - 102, "Отвечаю лично и читаю каждый отзыв")
+
+    # QR в карточке
+    qr_path = os.path.join(os.path.dirname(os.path.dirname(os.path.abspath(__file__))), "assets", "qr-telegram.png")
+    if os.path.exists(qr_path):
+        qs = 88
+        qx = M_L + CONTENT_W - qs - 22
+        qy = card_y - card_h + 22
+        c.setFillColor(PAPER)
+        rounded_rect(c, qx - 6, qy - 6, qs + 12, qs + 12, 4, fill=PAPER)
+        c.drawImage(qr_path, qx, qy, qs, qs, mask=None)
+
+    # с чего начать отзыв
+    yy = card_y - card_h - 30
+    c.setFont("ManropeBold", 12.5)
+    c.setFillColor(INK)
+    c.drawString(M_L, yy, INTRO["thanks_ask"])
+    yy -= 22
+    for i, ex in enumerate(INTRO["thanks_examples"], 1):
+        c.setFillColor(ACCENT)
+        c.circle(M_L + 3, yy + 3, 2.2, fill=1, stroke=0)
+        c.setFont("Golos", 9.2)
+        c.setFillColor(INK_SOFT)
+        c.drawString(M_L + 16, yy, ex)
+        yy -= 16
+
+    # канал с отзывами
+    yy -= 10
     c.setStrokeColor(LINE)
     c.setLineWidth(0.6)
     c.line(M_L, yy, PAGE_W - M_R, yy)
     yy -= 22
-    rows = [
-        ("ПРОДУКТ", "Промпт-студия. 120 промптов для контента"),
-        ("ВЕРСИЯ", "Коллекция 01 · 2026 · 1-е издание"),
-        ("ПОДДЕРЖКА", "promptstudio.ru · команда поддержки отвечает в рабочие дни"),
-        ("ОБНОВЛЕНИЯ", "Обновления коллекции доступны бесплатно по номеру лицензии"),
-    ]
-    for label, value in rows:
-        draw_tracked(c, M_L, yy, label, "MonoSemi", 6.6, MUTE, tracking=1.5)
-        c.setFont("GolosMed", 9)
-        c.setFillColor(INK)
-        c.drawString(M_L + 108, yy, value)
-        yy -= 19
-
-    # QR-блок
+    draw_tracked(c, M_L, yy, "КАНАЛ С ОТЗЫВАМИ", "MonoSemi", 6.8, MUTE, tracking=1.6)
+    yy -= 16
+    c.setFont("GolosMed", 10)
+    c.setFillColor(INK)
+    c.drawString(M_L, yy, TELEGRAM_CHANNEL)
+    c.setFont("Golos", 8.8)
+    c.setFillColor(INK_SOFT)
     yy -= 14
-    qr = os.path.join(os.path.dirname(os.path.dirname(os.path.abspath(__file__))), "extras", "qr.png")
-    by = yy
-    rounded_rect(c, M_L, by - 104, CONTENT_W, 110, 8, fill=PAPER_DARK, stroke=None)
-    if os.path.exists(qr):
-        qs = 86
-        c.setFillColor(PAPER)
-        c.rect(M_L + 18, by - 93, qs + 12, qs + 12, fill=1, stroke=0)
-        c.drawImage(qr, M_L + 24, by - 87, qs, qs, mask=None)
+    for line in wrap(INTRO["thanks_channel"], "Golos", 8.8, CONTENT_W - 30):
+        c.drawString(M_L, yy, line)
+        yy -= 12.5
+
+    # рукописная плашка внизу
+    by = 132
+    rounded_rect(c, M_L, by, CONTENT_W, 92, 8, fill=PAPER_DARK)
+    accent_asterisk(c, M_L + 34, by + 46, 11, ACCENT, arms=6, weight=2.6)
     c.setFont("ManropeBold", 12.5)
     c.setFillColor(INK)
-    c.drawString(M_L + 128, by - 29, "Проверка лицензии")
-    c.setFont("Golos", 9)
+    c.drawString(M_L + 62, by + 56, "Понравилось? Расскажите")
+    c.setFont("Golos", 8.8)
     c.setFillColor(INK_SOFT)
-    ty = by - 47
-    for line in wrap("Отсканируйте QR-код, чтобы проверить условия использования, "
-                     "получить обновления и задать вопрос поддержке.", "Golos", 9, CONTENT_W - 160):
-        c.drawString(M_L + 128, ty, line)
-        ty -= 13
-    draw_tracked(c, M_L + 128, by - 96, "PS-2026-____", "MonoMed", 7.4, ACCENT, tracking=1.4)
-    c.setFont("Mono", 6.8)
-    c.setFillColor(MUTE)
-    c.drawString(M_L + 232, by - 96, "номер лицензии")
-
-    # подпись внизу
-    c.setStrokeColor(LINE)
-    c.setLineWidth(0.6)
-    c.line(M_L, M_B + 26, M_L + 190, M_B + 26)
-    draw_tracked(c, M_L, M_B + 15, "ДАТА ПРИОБРЕТЕНИЯ", "MonoSemi", 6.2, MUTE, tracking=1.4)
-    c.line(M_L + 220, M_B + 26, M_L + 410, M_B + 26)
-    draw_tracked(c, M_L + 220, M_B + 15, "ПОДПИСЬ / ИМЯ", "MonoSemi", 6.2, MUTE, tracking=1.4)
+    c.drawString(M_L + 62, by + 38, "Один отзыв помогает сделать коллекцию лучше — и помогает другим её найти.")
+    c.setFont("Golos", 8.8)
+    c.setFillColor(INK_SOFT)
+    c.drawString(M_L + 62, by + 22, "Если что-то не сработало — тоже напишите, разберёмся вместе.")
 
     p.footer()
     c.showPage()
@@ -611,7 +601,7 @@ def build(path=OUT):
     c = canvas.Canvas(path, pagesize=(PAGE_W, PAGE_H))
     c.setTitle("Промпт-студия — 120 промптов для контента")
     c.setAuthor("Prompt Studio")
-    c.setSubject("Практическое издание: 120 промптов для контента, личного бренда и продаж")
+    c.setSubject("120 промптов для контента: тексты, видео, сторис, продажи и рассылки")
     c.setKeywords("промпты, контент, ChatGPT, личный бренд, маркетинг")
 
     page_counter[0] = 1
@@ -644,7 +634,7 @@ def build(path=OUT):
 
     final_page(c)
     PAGES["final"] = page_counter[0]
-    license_page(c)
+    thanks_page(c)
     c.save()
     return path, page_counter[0]
 

@@ -3,6 +3,7 @@
 import os, shutil, zipfile, html, json
 import pypdfium2 as pdfium
 from PIL import Image
+from config import TELEGRAM_HANDLE, TELEGRAM_URL, TELEGRAM_CHANNEL
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 PUB = os.path.join(ROOT, "public")
@@ -30,7 +31,7 @@ PAGE_TITLES = {
     5: "Папка бренда",
     6: "Правила коллекции",
     58: "Финал и чек-лист",
-    59: "Лицензия",
+    59: "Спасибо и отзывы",
 }
 
 
@@ -41,14 +42,12 @@ def prepare():
 
     shutil.copy(PDF_SRC, os.path.join(PUB, "prompt-studio.pdf"))
     shutil.copy(os.path.join(ROOT, "extras", "cover-store.pdf"), os.path.join(PUB, "cover-store.pdf"))
-    shutil.copy(os.path.join(ROOT, "extras", "Лицензия.pdf"), os.path.join(PUB, "license.pdf"))
     shutil.copy(os.path.join(ROOT, "extras", "Описание-товара.md"), os.path.join(PUB, "description.md"))
 
     # zip-пакет
     zpath = os.path.join(PUB, "prompt-studio-pack.zip")
     with zipfile.ZipFile(zpath, "w", zipfile.ZIP_DEFLATED) as z:
         z.write(PDF_SRC, "Промпт-студия.pdf")
-        z.write(os.path.join(ROOT, "extras", "Лицензия.pdf"), "Лицензия.pdf")
         z.write(os.path.join(ROOT, "extras", "cover-store.pdf"), "Обложка.pdf")
         z.write(os.path.join(ROOT, "extras", "Описание-товара.md"), "Описание-товара.md")
         z.write(os.path.join(ROOT, "extras", "qr.png"), "qr.png")
@@ -304,7 +303,7 @@ def build_html(thumbs):
         <a class="btn btn-dark" href="prompt-studio.pdf?download=1" download="Промпт-студия.pdf">Скачать PDF</a>
         <a class="btn" href="prompt-studio-pack.zip?download=1" download>Весь комплект (.zip)</a>
       </div>
-      <div class="notice">Полный доступ: файл открывается в браузере, скачивается и листается по страницам.</div>
+      <div class="notice">Есть вопрос или отзыв — пишите в Telegram: <a class="dl" href="__TG_URL__" target="_blank" rel="noopener">__TG_HANDLE__</a></div>
     </div>
     <div class="coverbox">
       <a href="prompt-studio.pdf" target="_blank"><img src="cover.jpg" alt="Обложка «Промпт-студия»"></a>
@@ -342,7 +341,7 @@ def build_html(thumbs):
       <a class="chap" href="hd/02.jpg" target="_blank"><span class="cnum">00</span><span class="cname">Введение и правила</span><span class="cpage">стр. 2</span></a>
       {chapters_html}
       <a class="chap" href="hd/58.jpg" target="_blank"><span class="cnum">11</span><span class="cname">Финал: чек-лист на неделю</span><span class="cpage">стр. 58</span></a>
-      <a class="chap" href="hd/59.jpg" target="_blank"><span class="cnum">12</span><span class="cname">Лицензия на использование</span><span class="cpage">стр. 59</span></a>
+      <a class="chap" href="hd/59.jpg" target="_blank"><span class="cnum">12</span><span class="cname">Спасибо и отзывы в Telegram</span><span class="cpage">стр. 59</span></a>
     </div>
   </section>
 
@@ -367,10 +366,10 @@ def build_html(thumbs):
         <span class="fd">PDF, 59 страниц A4, шрифты встроены, готов к печати и работе с экрана.</span>
         <span class="fs">PDF · 372 КБ · <span class="dl">Скачать</span></span>
       </a>
-      <a class="file" href="license.pdf?download=1" download="Лицензия.pdf">
-        <span class="ft">Лицензия</span>
-        <span class="fd">Отдельный документ: что можно и нельзя, QR-код, номер лицензии.</span>
-        <span class="fs">PDF · <span class="dl">Скачать</span></span>
+      <a class="file" href="__TG_URL__" target="_blank" rel="noopener">
+        <span class="ft">Написать автору</span>
+        <span class="fd">__TG_HANDLE__ — отзывы, вопросы и разборы. Читаю всё лично.</span>
+        <span class="fs">TELEGRAM · <span class="dl">Открыть</span></span>
       </a>
       <a class="file" href="cover-store.pdf?download=1" download="Обложка.pdf">
         <span class="ft">Обложка для магазина</span>
@@ -384,7 +383,7 @@ def build_html(thumbs):
       </a>
       <a class="file" href="prompt-studio-pack.zip?download=1" download>
         <span class="ft">Весь комплект</span>
-        <span class="fd">PDF + лицензия + обложка + описание + QR в одном архиве.</span>
+        <span class="fd">PDF + обложка + описание товара + QR в одном архиве.</span>
         <span class="fs">ZIP · <span class="dl">Скачать</span></span>
       </a>
     </div>
@@ -395,8 +394,8 @@ def build_html(thumbs):
 <footer>
   <div class="wrap">
     <div>
-      <h3>Сделайте первый шаг</h3>
-      <p>Один промпт. Один пост. Начните сегодня.</p>
+      <h3>Спасибо, что взяли</h3>
+      <p>Напишите, как пошло — читаю каждый отзыв: __TG_HANDLE__</p>
     </div>
     <a class="btn btn-primary" href="prompt-studio.pdf?download=1" download="Промпт-студия.pdf">Скачать PDF</a>
   </div>
@@ -629,6 +628,9 @@ def main():
     viewer = (VIEWER_HTML
               .replace("__TOTAL__", str(len(thumbs)))
               .replace("__TITLES__", json.dumps(titles, ensure_ascii=False)))
+    index = (index.replace("__TG_HANDLE__", TELEGRAM_HANDLE)
+                  .replace("__TG_URL__", TELEGRAM_URL)
+                  .replace("__TG_CHANNEL__", TELEGRAM_CHANNEL))
     with open(os.path.join(PUB, "index.html"), "w", encoding="utf-8") as f:
         f.write(index)
     with open(os.path.join(PUB, "viewer.html"), "w", encoding="utf-8") as f:

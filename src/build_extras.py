@@ -1,5 +1,5 @@
 # -*- coding: utf-8 -*-
-"""Обложка для магазина и отдельный файл лицензии."""
+"""Обложка для магазина и QR-код на Telegram."""
 import sys, os
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 
@@ -15,6 +15,7 @@ from theme import (
 from components import draw_cover, rounded_rect, draw_tracked, circle, text_width
 from layout import wrap, Page
 from intro import INTRO
+from config import TELEGRAM_URL
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 OUT_DIR = os.path.join(ROOT, "extras")
@@ -165,114 +166,8 @@ def build_cover(path):
     c.save()
 
 
-def build_license(path):
-    register_fonts()
-    c = canvas.Canvas(path, pagesize=(PAGE_W, PAGE_H))
-    c.setTitle("Промпт-студия — лицензия на использование")
-    c.setAuthor("Prompt Studio")
-    p = Page(c, "Лицензия", 1, "Лицензия").begin()
-
-    # шапка
-    c.setFillColor(DEEP)
-    c.rect(0, PAGE_H - 130, PAGE_W, 130, fill=1, stroke=0)
-    draw_tracked(c, M_L, PAGE_H - 44, "ПРОМПТ-СТУДИЯ · КОЛЛЕКЦИЯ 01 / 2026", "MonoMed", 7.6,
-                 Color(1, 1, 1, 0.55), tracking=2.2)
-    c.setFont("Display", 24)
-    c.setFillColor(PAPER)
-    c.drawString(M_L, PAGE_H - 86, "Лицензия на использование")
-    c.setFont("Golos", 9.2)
-    c.setFillColor(Color(1, 1, 1, 0.65))
-    c.drawRightString(PAGE_W - M_R, PAGE_H - 44, "Приложение к цифровому продукту")
-
-    y = PAGE_H - 170
-    c.setFont("Golos", 9.8)
-    c.setFillColor(INK_SOFT)
-    for line in wrap("Настоящая лицензия определяет условия использования коллекции «Промпт-студия» "
-                     "(далее — «Продукт»). Покупая Продукт, вы соглашаетесь с условиями ниже. "
-                     "Лицензия выдаётся на одного пользователя и не передаётся третьим лицам.",
-                     "Golos", 9.8, CONTENT_W):
-        c.drawString(M_L, y, line)
-        y -= 14.5
-
-    y -= 26
-    blocks = [
-        ("МОЖНО", DEEP, [
-            "Использовать промпты в личной работе и в работе с клиентами.",
-            "Адаптировать, переписывать и комбинировать тексты под свои задачи.",
-            "Цитировать отдельные промпты в обучении и контенте со ссылкой на коллекцию.",
-            "Использовать как основу для собственных тренингов и консультаций.",
-            "Применять в коммерческих проектах без ограничения по количеству публикаций.",
-        ]),
-        ("НЕЛЬЗЯ", ACCENT, [
-            "Перепродавать PDF целиком или частями как собственный продукт.",
-            "Публиковать файл в открытом доступе, облачных папках или файлообменниках.",
-            "Выдавать коллекцию за свою разработку.",
-            "Раздавать копии коллегам вместо покупки лицензии.",
-            "Продавать доступ к файлу от своего имени.",
-        ]),
-    ]
-    col = (CONTENT_W - 16) / 2
-    for i, (title, color, items) in enumerate(blocks):
-        bx = M_L + i * (col + 16)
-        bh = 226
-        rounded_rect(c, bx, y - bh, col, bh, 7, fill=PAPER_DARK, stroke=None)
-        c.setFillColor(color)
-        c.rect(bx, y - bh, 3.5, bh, fill=1, stroke=0)
-        draw_tracked(c, bx + 16, y - 20, title, "MonoSemi", 8, color, tracking=2)
-        ly = y - 42
-        for item in items:
-            for line in wrap(item, "Golos", 8.9, col - 34):
-                c.setFont("Golos", 8.9)
-                c.setFillColor(INK_SOFT)
-                c.drawString(bx + 16, ly, line)
-                ly -= 12.8
-            ly -= 8
-    y = y - 226 - 30
-
-    # реквизиты
-    c.setStrokeColor(LINE)
-    c.setLineWidth(0.6)
-    c.line(M_L, y, PAGE_W - M_R, y)
-    y -= 24
-    rows = [
-        ("ПРОДУКТ", "Промпт-студия. 120 промптов для контента"),
-        ("ВЕРСИЯ", "Коллекция 01 · 2026 · 1-е издание"),
-        ("НОМЕР ЛИЦЕНЗИИ", "PS-2026-____ (указывается при продаже)"),
-        ("ПОДДЕРЖКА", "команда поддержки отвечает в рабочие дни"),
-        ("ОБНОВЛЕНИЯ", "доступны бесплатно по номеру лицензии"),
-    ]
-    for label, value in rows:
-        draw_tracked(c, M_L, y, label, "MonoSemi", 6.6, MUTE, tracking=1.5)
-        c.setFont("GolosMed", 9)
-        c.setFillColor(INK)
-        c.drawString(M_L + 128, y, value)
-        y -= 19
-
-    # QR
-    if os.path.exists(QR_PATH):
-        qs = 96
-        qx = PAGE_W - M_R - qs
-        qy = y + 84 - qs
-        c.setFillColor(PAPER)
-        c.rect(qx - 6, qy - 6, qs + 12, qs + 12, fill=1, stroke=0)
-        c.setStrokeColor(LINE)
-        c.setLineWidth(0.6)
-        c.rect(qx - 6, qy - 6, qs + 12, qs + 12, fill=0, stroke=1)
-        c.drawImage(QR_PATH, qx, qy, qs, qs, mask=None)
-        draw_tracked(c, qx - 6, qy - 22, "ПРОВЕРИТЬ ЛИЦЕНЗИЮ", "MonoSemi", 6.4, MUTE, tracking=1.2)
-
-    # подпись
-    c.setFont("Mono", 7)
-    c.setFillColor(MUTE)
-    c.drawString(M_L, M_B + 6, "Документ является приложением к цифровому продукту и не требует отдельной подписи.")
-    p.footer()
-    c.showPage()
-    c.save()
-
-
 if __name__ == "__main__":
     os.makedirs(OUT_DIR, exist_ok=True)
-    make_qr("https://promptstudio.ru/license", QR_PATH)
+    make_qr(TELEGRAM_URL, QR_PATH)
     build_cover(os.path.join(OUT_DIR, "cover-store.pdf"))
-    build_license(os.path.join(OUT_DIR, "Лицензия.pdf"))
     print("extras built")
