@@ -5,7 +5,7 @@
 """
 
 # Ник в Telegram (без @ в TELEGRAM_HANDLE, с @ при выводе)
-TELEGRAM_USERNAME = "your_nickname"          # ← ваш ник, например "prompt_studio"
+TELEGRAM_USERNAME = "wxdref"                 # @wxdref
 TELEGRAM_HANDLE = "@" + TELEGRAM_USERNAME
 TELEGRAM_URL = "https://t.me/" + TELEGRAM_USERNAME
 
