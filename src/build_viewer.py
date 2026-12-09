@@ -1,6 +1,6 @@
 # -*- coding: utf-8 -*-
 """Сборка веб-витрины продукта: копии файлов, миниатюры страниц, index.html, zip-пакет."""
-import os, shutil, zipfile, html
+import os, shutil, zipfile, html, json
 import pypdfium2 as pdfium
 from PIL import Image
 
@@ -70,6 +70,15 @@ def render_pages():
     # крупная обложка для hero
     hero = pdf[0].render(scale=1.1).to_pil().convert("RGB")
     hero.save(os.path.join(PUB, "cover.jpg"), quality=88, optimize=True)
+
+    # HD-версии для полноэкранного просмотра
+    hd_dir = os.path.join(PUB, "hd")
+    os.makedirs(hd_dir, exist_ok=True)
+    for i in range(n):
+        page = pdf[i]
+        scale = 1400 / page.get_size()[0]
+        img = page.render(scale=scale).to_pil().convert("RGB")
+        img.save(os.path.join(hd_dir, f"{i+1:02d}.jpg"), quality=84, optimize=True, progressive=True)
     return thumbs
 
 
@@ -101,8 +110,9 @@ def build_html(thumbs):
                 break
         badge = f'<span class="pg">{n:02d}</span>'
         sub = f'<span class="sub">{html.escape(label)}</span>' if label else ""
+        hd_name = f"{n:02d}.jpg"
         cards.append(
-            f'<a class="thumb" href="prompt-studio.pdf#page={n}" target="_blank" '
+            f'<a class="thumb" href="hd/{hd_name}" target="_blank" '
             f'data-page="{n}" title="{html.escape(chapter or label)} — страница {n}">'
             f'<img src="pages/{name}" alt="Страница {n}" loading="lazy">'
             f'<span class="meta">{badge}{sub}</span></a>'
@@ -112,7 +122,7 @@ def build_html(thumbs):
     titles = {str(n): (PAGE_TITLES.get(n) or page_label(n)) for n in range(1, len(thumbs) + 1)}
     titles_js = json.dumps(titles, ensure_ascii=False)
     chapters_html = "".join(
-        f'<a class="chap" href="prompt-studio.pdf#page={start}" target="_blank">'
+        f'<a class="chap" href="hd/{start:02d}.jpg" target="_blank">'
         f'<span class="cnum">{num}</span><span class="cname">{html.escape(title)}</span>'
         f'<span class="cpage">стр. {start}</span></a>'
         for num, title, start in CHAPTERS
@@ -295,7 +305,7 @@ def build_html(thumbs):
   <section id="view">
     <div class="sec-head">
       <h2>Смотреть PDF</h2>
-      <p>листайте прямо здесь — просмотрщик работает в любом браузере</p>
+      <p>листайте прямо здесь · <a class="dl" href="viewer.html" target="_blank">открыть на весь экран</a></p>
     </div>
     <div class="reader">
       <div class="rbar">
@@ -303,7 +313,8 @@ def build_html(thumbs):
         <span class="rlabel" id="rlabel">01 / 59</span>
         <button class="rbtn" id="next" aria-label="Вперёд">→</button>
         <select id="jump" class="rsel" aria-label="Перейти к странице"></select>
-        <a class="rbtn wide" id="full" href="pages/01.jpg" target="_blank" rel="noopener">Открыть крупно</a>
+        <a class="rbtn wide" id="full" href="hd/01.jpg" target="_blank" rel="noopener">Открыть крупно</a>
+        <a class="rbtn wide" href="viewer.html" target="_blank">Во весь экран</a>
         <a class="rbtn wide accent" href="prompt-studio.pdf?download=1" download="Промпт-студия.pdf">Скачать PDF</a>
       </div>
       <div class="rstage" id="rstage">
@@ -319,10 +330,10 @@ def build_html(thumbs):
       <p>10 разделов · переход сразу на страницу</p>
     </div>
     <div class="chaps">
-      <a class="chap" href="prompt-studio.pdf#page=2" target="_blank"><span class="cnum">00</span><span class="cname">Введение и правила</span><span class="cpage">стр. 2</span></a>
+      <a class="chap" href="hd/02.jpg" target="_blank"><span class="cnum">00</span><span class="cname">Введение и правила</span><span class="cpage">стр. 2</span></a>
       {chapters_html}
-      <a class="chap" href="prompt-studio.pdf#page=58" target="_blank"><span class="cnum">11</span><span class="cname">Финал: чек-лист на неделю</span><span class="cpage">стр. 58</span></a>
-      <a class="chap" href="prompt-studio.pdf#page=59" target="_blank"><span class="cnum">12</span><span class="cname">Лицензия на использование</span><span class="cpage">стр. 59</span></a>
+      <a class="chap" href="hd/58.jpg" target="_blank"><span class="cnum">11</span><span class="cname">Финал: чек-лист на неделю</span><span class="cpage">стр. 58</span></a>
+      <a class="chap" href="hd/59.jpg" target="_blank"><span class="cnum">12</span><span class="cname">Лицензия на использование</span><span class="cpage">стр. 59</span></a>
     </div>
   </section>
 
@@ -393,6 +404,142 @@ __SCRIPT_PLACEHOLDER__
 
 
 
+
+VIEWER_HTML = """<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Просмотр · Промпт-студия</title>
+<style>
+  :root { --ink:#14151a; --paper:#f7f4ed; --accent:#ff4d2e; --deep:#1b2340; }
+  * { box-sizing: border-box; }
+  html, body { margin: 0; height: 100%; background: #101116; color: #fff;
+    font-family: 'Manrope', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Arial, sans-serif; }
+  .bar { position: fixed; inset: 0 0 auto 0; height: 56px; display: flex; align-items: center;
+    gap: 8px; padding: 0 12px; background: rgba(16,17,22,.94); backdrop-filter: blur(8px);
+    border-bottom: 1px solid rgba(255,255,255,.10); z-index: 10; }
+  .bar .brand { font-size: 11px; font-weight: 800; letter-spacing: .16em; margin-right: 8px; }
+  .bar .brand b { color: var(--accent); }
+  button, select { font-family: inherit; font-size: 13px; font-weight: 600; color: #fff;
+    background: rgba(255,255,255,.08); border: 1px solid rgba(255,255,255,.14);
+    border-radius: 5px; padding: 8px 12px; cursor: pointer; }
+  button:hover, select:hover { background: rgba(255,255,255,.16); }
+  button.primary { background: var(--accent); border-color: var(--accent); }
+  select { max-width: 240px; }
+  select option { color: #14151a; background: #fff; }
+  .pos { font-size: 12px; letter-spacing: .1em; min-width: 70px; text-align: center; opacity: .7; }
+  .spacer { margin-left: auto; }
+  .stage { position: absolute; inset: 56px 0 0 0; overflow: auto; display: flex;
+    align-items: flex-start; justify-content: center; padding: 22px; }
+  .stage img { display: block; background: #fff; box-shadow: 0 20px 60px rgba(0,0,0,.55);
+    max-width: 100%; height: auto; transition: width .15s ease; cursor: zoom-in; }
+  .zone { position: fixed; top: 56px; bottom: 0; width: 15%; z-index: 5; cursor: pointer;
+    opacity: 0; transition: opacity .15s; display: flex; align-items: center; justify-content: center;
+    font-size: 42px; color: rgba(255,255,255,.85); background: linear-gradient(90deg, rgba(0,0,0,.35), transparent); }
+  .zone.right { right: 0; left: auto; background: linear-gradient(270deg, rgba(0,0,0,.35), transparent); }
+  .zone.left { left: 0; }
+  .zone:hover { opacity: 1; }
+  .hint { position: fixed; bottom: 10px; left: 50%; transform: translateX(-50%);
+    font-size: 11px; color: rgba(255,255,255,.42); white-space: nowrap; }
+  @media (max-width: 760px) {
+    .bar .brand, select { display: none; }
+    .stage { padding: 8px; inset: 56px 0 0 0; }
+  }
+</style>
+</head>
+<body>
+
+<div class="bar">
+  <div class="brand">ПРОМПТ<b>·</b>СТУДИЯ</div>
+  <button id="prev" title="Предыдущая (←)">←</button>
+  <button id="next" title="Следующая (→)">→</button>
+  <span class="pos" id="pos">01 / 59</span>
+  <select id="jump" title="Выбрать страницу"></select>
+  <span class="spacer"></span>
+  <button id="zoomout" title="Уменьшить (‑)">−</button>
+  <button id="zoomin" title="Увеличить (+)">+</button>
+  <button id="fit" title="По ширине окна">По ширине</button>
+  <button id="fullscreen" title="Полный экран (F)">⛶</button>
+  <button class="primary" id="download">Скачать PDF</button>
+</div>
+
+<div class="stage" id="stage"><img id="page" src="hd/01.jpg" alt="Страница 1"></div>
+<div class="zone left" id="zprev">‹</div>
+<div class="zone right" id="znext">›</div>
+<div class="hint">← → листать · + / − масштаб · F на весь экран · двойной клик — по ширине</div>
+
+<script>
+(function () {
+  var total = __TOTAL__, cur = 1, zoom = 0;   // 0 = по ширине
+  var img = document.getElementById('page');
+  var stage = document.getElementById('stage');
+  var pos = document.getElementById('pos');
+  var jump = document.getElementById('jump');
+  var titles = __TITLES__;
+  function pad(n) { return (n < 10 ? '0' : '') + n; }
+  function applyZoom() {
+    if (zoom === 0) { img.style.width = ''; img.style.maxWidth = '100%'; }
+    else { img.style.maxWidth = 'none'; img.style.width = zoom + 'px'; }
+  }
+  function show(n, keepZoom) {
+    cur = Math.min(total, Math.max(1, n));
+    img.src = 'hd/' + pad(cur) + '.jpg';
+    img.alt = 'Страница ' + cur;
+    pos.textContent = pad(cur) + ' / ' + total;
+    jump.value = String(cur);
+    if (!keepZoom) { zoom = 0; applyZoom(); stage.scrollTop = 0; }
+    try { location.hash = 'page' + cur; } catch (e) {}
+  }
+  for (var i = 1; i <= total; i++) {
+    var o = document.createElement('option');
+    o.value = String(i);
+    o.textContent = pad(i) + (titles[i] ? ' · ' + titles[i] : '');
+    jump.appendChild(o);
+  }
+  document.getElementById('prev').onclick = function () { show(cur - 1); };
+  document.getElementById('next').onclick = function () { show(cur + 1); };
+  document.getElementById('zprev').onclick = function () { show(cur - 1); };
+  document.getElementById('znext').onclick = function () { show(cur + 1); };
+  jump.onchange = function () { show(parseInt(jump.value, 10) || 1); };
+  document.getElementById('zoomin').onclick = function () {
+    zoom = zoom === 0 ? img.naturalWidth : Math.round(zoom * 1.3); applyZoom();
+  };
+  document.getElementById('zoomout').onclick = function () {
+    zoom = zoom === 0 ? Math.round(img.naturalWidth * 0.7) : Math.round(zoom / 1.3);
+    if (zoom < 400) zoom = 0; applyZoom();
+  };
+  document.getElementById('fit').onclick = function () { zoom = 0; applyZoom(); };
+  img.ondblclick = function () { zoom = zoom === 0 ? img.naturalWidth : 0; applyZoom(); };
+  img.onclick = function () { if (zoom === 0) show(cur + 1); };
+  document.getElementById('download').onclick = function () {
+    location.href = 'prompt-studio.pdf?download=1';
+  };
+  document.getElementById('fullscreen').onclick = function () {
+    var el = document.documentElement;
+    if (!document.fullscreenElement) {
+      (el.requestFullscreen || el.webkitRequestFullscreen || function(){}).call(el);
+    } else {
+      (document.exitFullscreen || document.webkitExitFullscreen || function(){}).call(document);
+    }
+  };
+  document.addEventListener('keydown', function (e) {
+    if (e.key === 'ArrowRight' || e.key === ' ' || e.key === 'PageDown') { e.preventDefault(); show(cur + 1); }
+    if (e.key === 'ArrowLeft' || e.key === 'PageUp') { e.preventDefault(); show(cur - 1); }
+    if (e.key === '+' || e.key === '=') document.getElementById('zoomin').click();
+    if (e.key === '-') document.getElementById('zoomout').click();
+    if (e.key === 'f' || e.key === 'F') document.getElementById('fullscreen').click();
+    if (e.key === 'Home') show(1);
+    if (e.key === 'End') show(total);
+  });
+  var m = /^#page(\\d+)$/.exec(location.hash);
+  show(m ? parseInt(m[1], 10) : 1);
+})();
+</script>
+</body>
+</html>
+"""
+
 READER_SCRIPT = """
 <script>
 (function () {
@@ -405,10 +552,10 @@ READER_SCRIPT = """
   function pad(n) { return (n < 10 ? '0' : '') + n; }
   function show(n) {
     cur = Math.min(total, Math.max(1, n));
-    img.src = 'pages/' + pad(cur) + '.jpg';
+    img.src = 'hd/' + pad(cur) + '.jpg';
     img.alt = 'Страница ' + cur;
     label.textContent = pad(cur) + ' / ' + total;
-    full.href = 'pages/' + pad(cur) + '.jpg';
+    full.href = 'hd/' + pad(cur) + '.jpg';
     full.textContent = 'Стр. ' + cur + ' крупно';
     jump.value = String(cur);
     try { history.replaceState(null, '', '#page' + cur); } catch (e) {}
@@ -437,8 +584,15 @@ READER_SCRIPT = """
 def main():
     prepare()
     thumbs = render_pages()
+    index = build_html(thumbs)
+    titles = {str(n): (PAGE_TITLES.get(n) or page_label(n)) for n in range(1, len(thumbs) + 1)}
+    viewer = (VIEWER_HTML
+              .replace("__TOTAL__", str(len(thumbs)))
+              .replace("__TITLES__", json.dumps(titles, ensure_ascii=False)))
     with open(os.path.join(PUB, "index.html"), "w", encoding="utf-8") as f:
-        f.write(build_html(thumbs))
+        f.write(index)
+    with open(os.path.join(PUB, "viewer.html"), "w", encoding="utf-8") as f:
+        f.write(viewer)
     print("viewer ready:", PUB, "pages:", len(thumbs))
 
 
