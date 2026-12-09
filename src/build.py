@@ -559,26 +559,38 @@ def thanks_page(c):
         c.drawString(M_L + 16, yy, ex)
         yy -= 16
 
-    # канал с отзывами
-    yy -= 10
+    # канал с отзывами — отдельная карточка с QR
+    yy -= 8
     c.setStrokeColor(LINE)
     c.setLineWidth(0.6)
     c.line(M_L, yy, PAGE_W - M_R, yy)
-    yy -= 22
-    draw_tracked(c, M_L, yy, "КАНАЛ С ОТЗЫВАМИ", "MonoSemi", 6.8, MUTE, tracking=1.6)
-    yy -= 16
-    c.setFont("GolosMed", 10)
-    c.setFillColor(INK)
-    c.drawString(M_L, yy, TELEGRAM_CHANNEL)
-    c.setFont("Golos", 8.8)
-    c.setFillColor(INK_SOFT)
-    yy -= 14
-    for line in wrap(INTRO["thanks_channel"], "Golos", 8.8, CONTENT_W - 30):
-        c.drawString(M_L, yy, line)
-        yy -= 12.5
+    yy -= 20
 
-    # рукописная плашка внизу
-    by = 132
+    ch_h = 96
+    rounded_rect(c, M_L, yy - ch_h, CONTENT_W, ch_h, 8, fill=PAPER_DARK)
+    draw_tracked(c, M_L + 16, yy - 20, "КАНАЛ С ОТЗЫВАМИ", "MonoSemi", 6.6, MUTE, tracking=1.6)
+    c.setFont("GolosMed", 11.5)
+    c.setFillColor(INK)
+    c.drawString(M_L + 16, yy - 38, TELEGRAM_CHANNEL)
+    c.setFont("Golos", 8.4)
+    c.setFillColor(INK_SOFT)
+    ty = yy - 54
+    for line in wrap(INTRO["thanks_channel"], "Golos", 8.4, CONTENT_W - 150):
+        c.drawString(M_L + 16, ty, line)
+        ty -= 11.5
+
+    ch_qr = os.path.join(os.path.dirname(os.path.dirname(os.path.abspath(__file__))), "assets", "qr-channel.png")
+    if os.path.exists(ch_qr):
+        qs = 62
+        qx = M_L + CONTENT_W - qs - 16
+        qy = yy - ch_h + 17
+        c.setFillColor(PAPER)
+        rounded_rect(c, qx - 4, qy - 4, qs + 8, qs + 8, 3, fill=PAPER)
+        c.drawImage(ch_qr, qx, qy, qs, qs, mask=None)
+    yy -= ch_h + 22
+
+    # рукописная плашка внизу — под карточкой канала
+    by = max(yy - 92, M_B + 30)
     rounded_rect(c, M_L, by, CONTENT_W, 92, 8, fill=PAPER_DARK)
     accent_asterisk(c, M_L + 34, by + 46, 11, ACCENT, arms=6, weight=2.6)
     c.setFont("ManropeBold", 12.5)

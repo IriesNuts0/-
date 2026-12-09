@@ -3,7 +3,7 @@
 import os, shutil, zipfile, html, json
 import pypdfium2 as pdfium
 from PIL import Image
-from config import TELEGRAM_HANDLE, TELEGRAM_URL, TELEGRAM_CHANNEL
+from config import TELEGRAM_HANDLE, TELEGRAM_URL, TELEGRAM_CHANNEL, TELEGRAM_CHANNEL_URL
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 PUB = os.path.join(ROOT, "public")
@@ -50,7 +50,8 @@ def prepare():
         z.write(PDF_SRC, "Промпт-студия.pdf")
         z.write(os.path.join(ROOT, "extras", "cover-store.pdf"), "Обложка.pdf")
         z.write(os.path.join(ROOT, "extras", "Описание-товара.md"), "Описание-товара.md")
-        z.write(os.path.join(ROOT, "extras", "qr.png"), "qr.png")
+        z.write(os.path.join(ROOT, "extras", "qr.png"), "qr-личка-Telegram.png")
+        z.write(os.path.join(ROOT, "assets", "qr-channel.png"), "qr-канал-Telegram.png")
 
 
 def render_pages():
@@ -369,7 +370,12 @@ def build_html(thumbs):
       <a class="file" href="__TG_URL__" target="_blank" rel="noopener">
         <span class="ft">Написать автору</span>
         <span class="fd">__TG_HANDLE__ — отзывы, вопросы и разборы. Читаю всё лично.</span>
-        <span class="fs">TELEGRAM · <span class="dl">Открыть</span></span>
+        <span class="fs">TELEGRAM · <span class="dl">Написать</span></span>
+      </a>
+      <a class="file" href="__TG_CHANNEL_URL__" target="_blank" rel="noopener">
+        <span class="ft">Канал с отзывами</span>
+        <span class="fd">__TG_CHANNEL__ — публикую отзывы покупателей, разборы и обновления коллекции.</span>
+        <span class="fs">TELEGRAM · <span class="dl">Подписаться</span></span>
       </a>
       <a class="file" href="cover-store.pdf?download=1" download="Обложка.pdf">
         <span class="ft">Обложка для магазина</span>
@@ -395,7 +401,7 @@ def build_html(thumbs):
   <div class="wrap">
     <div>
       <h3>Спасибо, что взяли</h3>
-      <p>Напишите, как пошло — читаю каждый отзыв: __TG_HANDLE__</p>
+      <p>Отзыв — в личку __TG_HANDLE__, публикации — в канале __TG_CHANNEL__</p>
     </div>
     <a class="btn btn-primary" href="prompt-studio.pdf?download=1" download="Промпт-студия.pdf">Скачать PDF</a>
   </div>
@@ -628,9 +634,10 @@ def main():
     viewer = (VIEWER_HTML
               .replace("__TOTAL__", str(len(thumbs)))
               .replace("__TITLES__", json.dumps(titles, ensure_ascii=False)))
-    index = (index.replace("__TG_HANDLE__", TELEGRAM_HANDLE)
-                  .replace("__TG_URL__", TELEGRAM_URL)
-                  .replace("__TG_CHANNEL__", TELEGRAM_CHANNEL))
+    index = (index.replace("__TG_CHANNEL_URL__", TELEGRAM_CHANNEL_URL)
+                  .replace("__TG_CHANNEL__", TELEGRAM_CHANNEL)
+                  .replace("__TG_HANDLE__", TELEGRAM_HANDLE)
+                  .replace("__TG_URL__", TELEGRAM_URL))
     with open(os.path.join(PUB, "index.html"), "w", encoding="utf-8") as f:
         f.write(index)
     with open(os.path.join(PUB, "viewer.html"), "w", encoding="utf-8") as f:

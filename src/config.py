@@ -9,8 +9,9 @@ TELEGRAM_USERNAME = "wxdref"                 # @wxdref
 TELEGRAM_HANDLE = "@" + TELEGRAM_USERNAME
 TELEGRAM_URL = "https://t.me/" + TELEGRAM_USERNAME
 
-# Название канала с отзывами (если отличается от личного аккаунта)
-TELEGRAM_CHANNEL = "@" + TELEGRAM_USERNAME
+# Канал с отзывами и новостями (отдельно от лички)
+TELEGRAM_CHANNEL = "@refenshare"
+TELEGRAM_CHANNEL_URL = "https://t.me/refenshare"
 
 BRAND = "Промпт-студия"
 YEAR = "2026"
