@@ -2,3 +2,6 @@ venv/
 preview/
 *.tmp
 __pycache__/
+
+# веб-витрина: собирается скриптом src/build_viewer.py
+public/

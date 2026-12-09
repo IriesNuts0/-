@@ -1,0 +1,370 @@
+# -*- coding: utf-8 -*-
+"""Сборка веб-витрины продукта: копии файлов, миниатюры страниц, index.html, zip-пакет."""
+import os, shutil, zipfile, html
+import pypdfium2 as pdfium
+from PIL import Image
+
+ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
+PUB = os.path.join(ROOT, "public")
+PAGES = os.path.join(PUB, "pages")
+PDF_SRC = os.path.join(ROOT, "Промпт-студия.pdf")
+
+CHAPTERS = [
+    ("01", "Стратегия и позиционирование", 7),
+    ("02", "Контент-план и идеи", 13),
+    ("03", "Хуки и заголовки", 18),
+    ("04", "Посты и тексты", 23),
+    ("05", "Видео и сценарии", 28),
+    ("06", "Сторис и вовлечение", 33),
+    ("07", "Продажи и офферы", 38),
+    ("08", "Личный бренд", 43),
+    ("09", "Редактура", 48),
+    ("10", "Email и рассылка", 53),
+]
+
+PAGE_TITLES = {
+    1: "Обложка",
+    2: "Введение",
+    3: "Содержание",
+    4: "Как пользоваться",
+    5: "Папка бренда",
+    6: "Правила коллекции",
+    58: "Финал и чек-лист",
+    59: "Лицензия",
+}
+
+
+def prepare():
+    if os.path.isdir(PUB):
+        shutil.rmtree(PUB)
+    os.makedirs(PAGES)
+
+    shutil.copy(PDF_SRC, os.path.join(PUB, "prompt-studio.pdf"))
+    shutil.copy(os.path.join(ROOT, "extras", "cover-store.pdf"), os.path.join(PUB, "cover-store.pdf"))
+    shutil.copy(os.path.join(ROOT, "extras", "Лицензия.pdf"), os.path.join(PUB, "license.pdf"))
+    shutil.copy(os.path.join(ROOT, "extras", "Описание-товара.md"), os.path.join(PUB, "description.md"))
+
+    # zip-пакет
+    zpath = os.path.join(PUB, "prompt-studio-pack.zip")
+    with zipfile.ZipFile(zpath, "w", zipfile.ZIP_DEFLATED) as z:
+        z.write(PDF_SRC, "Промпт-студия.pdf")
+        z.write(os.path.join(ROOT, "extras", "Лицензия.pdf"), "Лицензия.pdf")
+        z.write(os.path.join(ROOT, "extras", "cover-store.pdf"), "Обложка.pdf")
+        z.write(os.path.join(ROOT, "extras", "Описание-товара.md"), "Описание-товара.md")
+        z.write(os.path.join(ROOT, "extras", "qr.png"), "qr.png")
+
+
+def render_pages():
+    pdf = pdfium.PdfDocument(PDF_SRC)
+    n = len(pdf)
+    thumbs = []
+    for i in range(n):
+        page = pdf[i]
+        img = page.render(scale=0.52).to_pil().convert("RGB")
+        max_w = 340
+        if img.width > max_w:
+            img = img.resize((max_w, round(img.height * max_w / img.width)), Image.LANCZOS)
+        name = f"{i+1:02d}.jpg"
+        img.save(os.path.join(PAGES, name), quality=84, optimize=True, progressive=True)
+        thumbs.append((i + 1, name))
+    # крупная обложка для hero
+    hero = pdf[0].render(scale=1.1).to_pil().convert("RGB")
+    hero.save(os.path.join(PUB, "cover.jpg"), quality=88, optimize=True)
+    return thumbs
+
+
+def page_label(n):
+    if n in PAGE_TITLES:
+        return PAGE_TITLES[n]
+    for num, title, start in CHAPTERS:
+        if n == start:
+            return f"Раздел {num}"
+    for i, (num, title, start) in enumerate(CHAPTERS):
+        end = CHAPTERS[i + 1][2] if i + 1 < len(CHAPTERS) else 58
+        if start < n < end:
+            return f"Раздел {num} · промпты"
+    return ""
+
+
+def build_html(thumbs):
+    cards = []
+    for n, name in thumbs:
+        label = page_label(n)
+        chapter = ""
+        for num, title, start in CHAPTERS:
+            end = 58
+            idx = [c[0] for c in CHAPTERS].index(num)
+            if idx + 1 < len(CHAPTERS):
+                end = CHAPTERS[idx + 1][2]
+            if start <= n < end:
+                chapter = title
+                break
+        badge = f'<span class="pg">{n:02d}</span>'
+        sub = f'<span class="sub">{html.escape(label)}</span>' if label else ""
+        cards.append(
+            f'<a class="thumb" href="prompt-studio.pdf#page={n}" target="_blank" '
+            f'data-page="{n}" title="{html.escape(chapter or label)} — страница {n}">'
+            f'<img src="pages/{name}" alt="Страница {n}" loading="lazy">'
+            f'<span class="meta">{badge}{sub}</span></a>'
+        )
+
+    chapters_html = "".join(
+        f'<a class="chap" href="prompt-studio.pdf#page={start}" target="_blank">'
+        f'<span class="cnum">{num}</span><span class="cname">{html.escape(title)}</span>'
+        f'<span class="cpage">стр. {start}</span></a>'
+        for num, title, start in CHAPTERS
+    )
+
+    return f"""<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Промпт-студия — 120 промптов для контента</title>
+<style>
+  :root {{
+    --ink: #14151a; --paper: #f7f4ed; --paper-2: #efeae0; --mute: #8c8a82;
+    --line: #d9d2c4; --accent: #ff4d2e; --deep: #1b2340;
+  }}
+  * {{ box-sizing: border-box; }}
+  html {{ scroll-behavior: smooth; }}
+  body {{
+    margin: 0; background: var(--paper); color: var(--ink);
+    font-family: 'Manrope', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Arial, sans-serif;
+    -webkit-font-smoothing: antialiased;
+  }}
+  a {{ color: inherit; text-decoration: none; }}
+  .wrap {{ max-width: 1180px; margin: 0 auto; padding: 0 22px; }}
+
+  /* шапка */
+  header {{
+    position: sticky; top: 0; z-index: 30; backdrop-filter: blur(10px);
+    background: rgba(247,244,237,.88); border-bottom: 1px solid var(--line);
+  }}
+  .nav {{ display: flex; align-items: center; gap: 18px; height: 62px; }}
+  .logo {{ font-weight: 800; letter-spacing: .14em; font-size: 12px; }}
+  .logo b {{ color: var(--accent); }}
+  .nav .links {{ margin-left: auto; display: flex; gap: 18px; font-size: 13px; color: #4a4b52; }}
+  .nav .links a:hover {{ color: var(--accent); }}
+  .btn {{
+    display: inline-flex; align-items: center; gap: 8px; border-radius: 5px;
+    padding: 11px 16px; font-size: 13px; font-weight: 700; border: 1px solid var(--line);
+    background: transparent; cursor: pointer; transition: .15s;
+  }}
+  .btn:hover {{ border-color: var(--ink); }}
+  .btn-primary {{ background: var(--accent); border-color: var(--accent); color: #fff; }}
+  .btn-primary:hover {{ background: #e63f1f; border-color: #e63f1f; }}
+  .btn-dark {{ background: var(--deep); border-color: var(--deep); color: #fff; }}
+
+  /* hero */
+  .hero {{ display: grid; grid-template-columns: 1.15fr .85fr; gap: 44px; padding: 54px 0 46px; align-items: center; }}
+  .kicker {{ font-size: 11px; letter-spacing: .22em; text-transform: uppercase; color: var(--accent); font-weight: 700; }}
+  h1 {{ font-size: 52px; line-height: 1.02; margin: 16px 0 18px; letter-spacing: -.02em; }}
+  h1 span {{ display: block; }}
+  .lead {{ font-size: 16px; line-height: 1.55; color: #4a4b52; max-width: 44ch; }}
+  .stats {{ display: flex; gap: 26px; margin: 26px 0 26px; }}
+  .stat b {{ font-size: 26px; display: block; }}
+  .stat span {{ font-size: 10px; letter-spacing: .16em; text-transform: uppercase; color: var(--mute); }}
+  .cta {{ display: flex; flex-wrap: wrap; gap: 10px; }}
+  .notice {{ margin-top: 16px; font-size: 12px; color: var(--mute); }}
+
+  .coverbox {{ position: relative; }}
+  .coverbox::before {{
+    content: ""; position: absolute; inset: 18px -18px -18px 18px;
+    background: var(--accent); border-radius: 8px; opacity: .22;
+  }}
+  .coverbox img {{ position: relative; width: 100%; display: block; border-radius: 6px;
+    box-shadow: 0 24px 60px rgba(20,21,26,.22); }}
+
+  /* секции */
+  section {{ padding: 56px 0; border-top: 1px solid var(--line); }}
+  .sec-head {{ display: flex; align-items: baseline; gap: 16px; margin-bottom: 24px; flex-wrap: wrap; }}
+  h2 {{ font-size: 26px; margin: 0; letter-spacing: -.01em; }}
+  .sec-head p {{ margin: 0; color: var(--mute); font-size: 13px; }}
+
+  /* просмотрщик */
+  .viewer {{
+    border: 1px solid var(--line); border-radius: 8px; overflow: hidden; background: #fff;
+    height: 78vh; min-height: 520px;
+  }}
+  .viewer iframe {{ width: 100%; height: 100%; border: 0; display: block; }}
+  .viewer-fallback {{ display: none; padding: 40px; text-align: center; color: #4a4b52; }}
+
+  /* главы */
+  .chaps {{ display: grid; grid-template-columns: repeat(2, 1fr); gap: 0 30px; }}
+  .chap {{ display: flex; align-items: center; gap: 14px; padding: 13px 0; border-bottom: 1px solid var(--line); font-size: 14px; }}
+  .chap:hover .cname {{ color: var(--accent); }}
+  .cnum {{ font-size: 11px; font-weight: 700; color: var(--accent); width: 20px; }}
+  .cname {{ flex: 1; }}
+  .cpage {{ font-size: 11px; color: var(--mute); }}
+
+  /* галерея */
+  .grid {{ display: grid; grid-template-columns: repeat(auto-fill, minmax(168px, 1fr)); gap: 16px; }}
+  .thumb {{ display: block; background: #fff; border: 1px solid var(--line); border-radius: 6px;
+    overflow: hidden; transition: .16s; }}
+  .thumb:hover {{ transform: translateY(-3px); box-shadow: 0 14px 30px rgba(20,21,26,.14); border-color: #bdb6a8; }}
+  .thumb img {{ width: 100%; display: block; aspect-ratio: 210/297; object-fit: cover; }}
+  .meta {{ display: flex; align-items: center; gap: 8px; padding: 8px 10px; border-top: 1px solid #eee8dc; }}
+  .pg {{ font-size: 10px; font-weight: 700; color: var(--accent); }}
+  .sub {{ font-size: 10px; color: var(--mute); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }}
+
+  /* комплект */
+  .files {{ display: grid; grid-template-columns: repeat(auto-fit, minmax(240px, 1fr)); gap: 14px; }}
+  .file {{ border: 1px solid var(--line); border-radius: 8px; padding: 18px; background: var(--paper-2);
+    display: flex; flex-direction: column; gap: 6px; transition: .15s; }}
+  .file:hover {{ border-color: var(--ink); }}
+  .file .ft {{ font-weight: 700; font-size: 14px; }}
+  .file .fd {{ font-size: 12px; color: #4a4b52; line-height: 1.5; }}
+  .file .fs {{ font-size: 10px; letter-spacing: .12em; text-transform: uppercase; color: var(--mute); margin-top: auto; padding-top: 12px; }}
+  .dl {{ color: var(--accent); font-weight: 700; }}
+
+  /* футер */
+  footer {{ background: var(--deep); color: #fff; padding: 45px 0; margin-top: 20px; }}
+  footer .wrap {{ display: flex; flex-wrap: wrap; gap: 20px; align-items: center; justify-content: space-between; }}
+  footer h3 {{ margin: 0; font-size: 22px; }}
+  footer p {{ margin: 6px 0 0; color: rgba(255,255,255,.66); font-size: 13px; }}
+
+  @media (max-width: 900px) {{
+    .hero {{ grid-template-columns: 1fr; gap: 30px; }}
+    h1 {{ font-size: 38px; }}
+    .chaps {{ grid-template-columns: 1fr; }}
+    .nav .links {{ display: none; }}
+    .viewer {{ height: 66vh; }}
+  }}
+</style>
+</head>
+<body>
+
+<header>
+  <div class="wrap nav">
+    <div class="logo">ПРОМПТ<b>·</b>СТУДИЯ</div>
+    <nav class="links">
+      <a href="#view">Смотреть PDF</a>
+      <a href="#contents">Содержание</a>
+      <a href="#pages">Страницы</a>
+      <a href="#files">Скачать</a>
+    </nav>
+    <a class="btn btn-primary" href="prompt-studio.pdf" target="_blank">Открыть PDF</a>
+  </div>
+</header>
+
+<main class="wrap">
+
+  <div class="hero">
+    <div>
+      <div class="kicker">Цифровой продукт · коллекция 01 / 2026</div>
+      <h1><span>Промпт-студия:</span><span>120 промптов для контента</span></h1>
+      <p class="lead">Готовые брифы для ChatGPT, Claude и Gemini: стратегия, контент-план,
+      хуки, посты, видео, сторис, продажи, личный бренд, редактура и рассылки.</p>
+      <div class="stats">
+        <div class="stat"><b>120</b><span>промптов</span></div>
+        <div class="stat"><b>10</b><span>разделов</span></div>
+        <div class="stat"><b>59</b><span>страниц</span></div>
+        <div class="stat"><b>A4</b><span>формат</span></div>
+      </div>
+      <div class="cta">
+        <a class="btn btn-primary" href="prompt-studio.pdf" target="_blank">Посмотреть PDF</a>
+        <a class="btn btn-dark" href="prompt-studio.pdf" download="Промпт-студия.pdf">Скачать PDF</a>
+        <a class="btn" href="prompt-studio-pack.zip" download>Весь комплект (.zip)</a>
+      </div>
+      <div class="notice">Полный доступ: файл открывается в браузере, скачивается и листается по страницам.</div>
+    </div>
+    <div class="coverbox">
+      <a href="prompt-studio.pdf" target="_blank"><img src="cover.jpg" alt="Обложка «Промпт-студия»"></a>
+    </div>
+  </div>
+
+  <section id="view">
+    <div class="sec-head">
+      <h2>Смотреть PDF целиком</h2>
+      <p>листайте прямо здесь · или <a class="dl" href="prompt-studio.pdf" target="_blank">откройте на весь экран</a></p>
+    </div>
+    <div class="viewer">
+      <iframe src="prompt-studio.pdf#view=FitH" title="Просмотр Промпт-студия"></iframe>
+    </div>
+  </section>
+
+  <section id="contents">
+    <div class="sec-head">
+      <h2>Содержание</h2>
+      <p>10 разделов · переход сразу на страницу</p>
+    </div>
+    <div class="chaps">
+      <a class="chap" href="prompt-studio.pdf#page=2" target="_blank"><span class="cnum">00</span><span class="cname">Введение и правила</span><span class="cpage">стр. 2</span></a>
+      {chapters_html}
+      <a class="chap" href="prompt-studio.pdf#page=58" target="_blank"><span class="cnum">11</span><span class="cname">Финал: чек-лист на неделю</span><span class="cpage">стр. 58</span></a>
+      <a class="chap" href="prompt-studio.pdf#page=59" target="_blank"><span class="cnum">12</span><span class="cname">Лицензия на использование</span><span class="cpage">стр. 59</span></a>
+    </div>
+  </section>
+
+  <section id="pages">
+    <div class="sec-head">
+      <h2>Все страницы</h2>
+      <p>клик по миниатюре открывает этот разворот в PDF</p>
+    </div>
+    <div class="grid">
+      {''.join(cards)}
+    </div>
+  </section>
+
+  <section id="files">
+    <div class="sec-head">
+      <h2>Комплект для продажи</h2>
+      <p>всё, что нужно для карточки товара</p>
+    </div>
+    <div class="files">
+      <a class="file" href="prompt-studio.pdf" download="Промпт-студия.pdf">
+        <span class="ft">Основной продукт</span>
+        <span class="fd">PDF, 59 страниц A4, шрифты встроены, готов к печати и работе с экрана.</span>
+        <span class="fs">PDF · 372 КБ · <span class="dl">Скачать</span></span>
+      </a>
+      <a class="file" href="license.pdf" download="Лицензия.pdf">
+        <span class="ft">Лицензия</span>
+        <span class="fd">Отдельный документ: что можно и нельзя, QR-код, номер лицензии.</span>
+        <span class="fs">PDF · <span class="dl">Скачать</span></span>
+      </a>
+      <a class="file" href="cover-store.pdf" download="Обложка.pdf">
+        <span class="ft">Обложка для магазина</span>
+        <span class="fd">1400 × 2000, тёмный фон, акцентный коралловый элемент.</span>
+        <span class="fs">PDF · <span class="dl">Скачать</span></span>
+      </a>
+      <a class="file" href="description.md" download="Описание-товара.md">
+        <span class="ft">Описание товара</span>
+        <span class="fd">Заголовки, полное описание, УТП, FAQ, цена и идеи запуска.</span>
+        <span class="fs">MARKDOWN · <span class="dl">Открыть</span></span>
+      </a>
+      <a class="file" href="prompt-studio-pack.zip" download>
+        <span class="ft">Весь комплект</span>
+        <span class="fd">PDF + лицензия + обложка + описание + QR в одном архиве.</span>
+        <span class="fs">ZIP · <span class="dl">Скачать</span></span>
+      </a>
+    </div>
+  </section>
+
+</main>
+
+<footer>
+  <div class="wrap">
+    <div>
+      <h3>Сделайте первый шаг</h3>
+      <p>Один промпт. Один пост. Начните сегодня.</p>
+    </div>
+    <a class="btn btn-primary" href="prompt-studio.pdf" target="_blank">Открыть PDF</a>
+  </div>
+</footer>
+
+</body>
+</html>
+"""
+
+
+def main():
+    prepare()
+    thumbs = render_pages()
+    with open(os.path.join(PUB, "index.html"), "w", encoding="utf-8") as f:
+        f.write(build_html(thumbs))
+    print("viewer ready:", PUB, "pages:", len(thumbs))
+
+
+if __name__ == "__main__":
+    main()
