@@ -261,3 +261,39 @@ html[data-theme="dark"] .favorite-button[aria-pressed="true"]{background:#bed0fb
  @media(hover:hover){.btn:hover,.header-cta:hover,.product-action:hover,.favorite-button:hover,.favorites-shortcut:hover{transform:translateY(-2px)}.btn:hover svg,.header-cta:hover svg,.product-action:hover svg,.offer-link:hover svg,.bank-link:hover svg{transform:translateX(3px)}}
  .btn:active,.header-cta:active,.product-action:active,.favorite-button:active,.favorites-shortcut:active{transform:scale(.98)}
 }
+
+/* Подробности условий, пояснения и мобильное сравнение. */
+.bank-details{margin:16px 0 18px;border:1px solid #cbdaf0;border-radius:8px;background:#eaf1fb;overflow:hidden}
+.bank-details summary{list-style:none;cursor:pointer;display:flex;align-items:center;justify-content:space-between;gap:8px;padding:12px;color:#294b85;font-size:11px;font-weight:800}
+.bank-details summary::-webkit-details-marker,.term-help summary::-webkit-details-marker{display:none}
+.bank-details[open] summary span{transform:rotate(45deg)}
+.bank-details .tariff-list{padding:0 12px;margin:0 0 12px}
+.bank-details p{padding:0 12px;margin:0 0 10px;color:#53647d;font-size:10px;line-height:1.6;min-height:0}
+.bank-details>a{display:inline-block;padding:0 12px 12px;color:#254c99;font-size:10px;font-weight:800}
+.bank-details summary:focus-visible,.term-help summary:focus-visible{outline:3px solid #7191ff;outline-offset:-3px}
+.terms-inline{display:flex;flex-wrap:wrap;align-items:flex-start;gap:9px;margin:14px 0 18px}
+.term-help{flex:0 1 260px;border:1px solid #d0def0;border-radius:8px;background:#edf3fc;color:#2b4773}
+.term-help summary{list-style:none;cursor:pointer;padding:10px 12px;font-size:11px;font-weight:800}
+.term-help summary span{margin-left:4px}
+.term-help p{margin:0;padding:0 12px 12px;font-size:11px;line-height:1.65;color:#435a79}
+.mobile-comparison{display:none}
+html[data-theme="dark"] .bank-details,html[data-theme="dark"] .term-help{background:#243957;border-color:#566f93}
+html[data-theme="dark"] .bank-details summary,html[data-theme="dark"] .term-help summary{color:#e4edff}
+html[data-theme="dark"] .bank-details p,html[data-theme="dark"] .term-help p{color:#cedbef}
+html[data-theme="dark"] .bank-details>a{color:#bed0ff}
+@media(max-width:700px){
+ .table-shell .table-scroll{display:none}
+ .mobile-comparison{display:grid;gap:10px;padding:0 14px 18px}
+ .mobile-comparison-card{padding:16px;border:1px solid #cbd9eb;border-radius:9px;background:#edf2fa}
+ .mobile-comparison-card h3{margin:0 0 12px;color:#203758;font-size:15px}
+ .mobile-comparison-card dl{margin:0}
+ .mobile-comparison-card dl div{display:grid;grid-template-columns:minmax(105px, .9fr) 1.1fr;gap:12px;padding:10px 0;border-top:1px solid #d1deef;font-size:11px;line-height:1.5}
+ .mobile-comparison-card dt{color:#53647d}.mobile-comparison-card dd{margin:0;color:#263d5d;font-weight:700;overflow-wrap:anywhere}
+ .mobile-comparison-card>a{display:inline-block;margin-top:10px;color:#254c99;font-size:11px;font-weight:800}
+ html[data-theme="dark"] .mobile-comparison-card{background:#1c2a42;border-color:#455c7e}
+ html[data-theme="dark"] .mobile-comparison-card h3,html[data-theme="dark"] .mobile-comparison-card dd{color:#eef4ff}
+ html[data-theme="dark"] .mobile-comparison-card dt{color:#bfcee2}
+ html[data-theme="dark"] .mobile-comparison-card dl div{border-color:#405675}
+ html[data-theme="dark"] .mobile-comparison-card>a{color:#b8ccff}
+ .terms-inline .term-help{flex:1 1 100%}
+}
