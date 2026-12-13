@@ -214,3 +214,5 @@ html:not([data-theme="dark"]) .banks-section .bank-card:hover,
 html:not([data-theme="dark"]) .product-card:hover,
 html:not([data-theme="dark"]) .loan-card:hover{background:#eaf0fa;border-color:#b8cbea}
 html:not([data-theme="dark"]) .bank-offer-highlight{background:#e4ecfa;border-color:#cfdbef}
+/* Иллюстрация первого экрана остаётся яркой и в тёмной теме. */
+html[data-theme="dark"] .hero-art img{filter:none}
