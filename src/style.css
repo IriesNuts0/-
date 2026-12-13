@@ -143,3 +143,50 @@ html[data-theme="dark"] .final-cta h2{color:#fff}
 html[data-theme="dark"] .selection-intro p,
 html[data-theme="dark"] .form-caption,
 html[data-theme="dark"] .final-cta p{color:#d2def1}
+
+/* Контраст элементов управления и второстепенного текста. */
+html[data-theme="dark"] .header-cta{color:#f3f6ff;border-color:#7184a4;background:#22334f}
+html[data-theme="dark"] .header-cta:hover{background:#31486c}
+html[data-theme="dark"] .logo-finance,html[data-theme="dark"] .logo-dot{color:#aabfff}
+html[data-theme="dark"] .selection .field label{color:#f0f5ff}
+html[data-theme="dark"] .selection .segmented{background:#344562}
+html[data-theme="dark"] .selection .segmented button{color:#edf3ff}
+html[data-theme="dark"] .selection .segmented button.active{background:#fff;color:#182b4c}
+html[data-theme="dark"] .selection .select-wrap select{background:#253955;border-color:#9bacc8;color:#fff}
+html[data-theme="dark"] .selection .select-wrap option{background:#253955;color:#fff}
+html[data-theme="dark"] .selection .btn-green{background:#dbe5ff;color:#17357f}
+html[data-theme="dark"] .selection .btn-green:hover{background:#fff}
+html[data-theme="dark"] .filter-buttons{background:#22334f}
+html[data-theme="dark"] .filter-buttons button{color:#dae6f9}
+html[data-theme="dark"] .filter-buttons button.chosen{background:#edf3ff;color:#1e3977}
+html[data-theme="dark"] .control-label,
+html[data-theme="dark"] .service-hero>div:first-child>p,
+html[data-theme="dark"] .choose-guide-content>p,
+html[data-theme="dark"] .product-card>p,
+html[data-theme="dark"] .product-card dt,
+html[data-theme="dark"] .faq-item p,
+html[data-theme="dark"] .banks-section .logo-disclaimer,
+html[data-theme="dark"] .table-empty p,
+html[data-theme="dark"] .basics-tag{color:#c5d2e5}
+html[data-theme="dark"] .service-hero h1 em{color:#b5c8ed}
+html[data-theme="dark"] .guide-link{color:#b8ccff}
+html[data-theme="dark"] .service-more-grid a:hover{background:#253a5b;color:#f1f5ff}
+/* Подписи на светлых иллюстрациях и бейджах остаются тёмными в обеих темах. */
+.guide-art-label b,.hero-art-badge b{color:#263750}
+.guide-art-label small,.hero-art-badge small{color:#52657e}
+html:not([data-theme="dark"]) .product-card>p,
+html:not([data-theme="dark"]) .product-card dt,
+html:not([data-theme="dark"]) .faq-item p,
+html:not([data-theme="dark"]) .choose-guide-content>p,
+html:not([data-theme="dark"]) .guide-points small,
+html:not([data-theme="dark"]) .service-hero>div:first-child>p,
+html:not([data-theme="dark"]) .control-label,
+html:not([data-theme="dark"]) .banks-section .logo-disclaimer,
+html:not([data-theme="dark"]) .basics-check small,
+html:not([data-theme="dark"]) .basics-layout p,
+html:not([data-theme="dark"]) .table-empty p{color:#53647d}
+html:not([data-theme="dark"]) .product-notice,
+html:not([data-theme="dark"]) .service-note,
+html:not([data-theme="dark"]) .table-foot,
+html:not([data-theme="dark"]) .demo-note{color:#4d607b}
+html:not([data-theme="dark"]) .select-wrap option{background:#fff;color:#1e2c45}
