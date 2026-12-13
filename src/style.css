@@ -221,3 +221,43 @@ html:not([data-theme="dark"]) .hero .btn-dark{background:#e4ecfa;color:#1c3674;b
 html:not([data-theme="dark"]) .hero .btn-dark:hover{background:#d7e4f7;color:#102858}
 html:not([data-theme="dark"]) .header-cta{background:#e4ecfa;color:#1c3674;border-color:#c3d3ec}
 html:not([data-theme="dark"]) .header-cta:hover{background:#d7e4f7;color:#102858}
+
+/* Поиск, избранное и дополнительные подсказки в карточках. */
+.mobile-quick-link{display:none}
+.bank-search-controls{display:flex;align-items:end;gap:18px;flex-wrap:wrap;margin:18px 0 8px}
+.bank-search{display:flex;flex-direction:column;gap:9px;flex:1 1 220px;max-width:350px;font-size:10px;font-weight:800;color:#53647d}
+.bank-search input{width:100%;min-height:42px;padding:10px 13px;border:1px solid #c9d7eb;border-radius:7px;background:#f3f7fd;color:#1e304d;font-size:13px}
+.bank-search input:focus-visible,.favorite-button:focus-visible,.favorites-shortcut:focus-visible{outline:3px solid #7191ff;outline-offset:3px}
+.favorites-shortcut{display:inline-flex;align-items:center;justify-content:center;gap:8px;min-height:42px;padding:10px 14px;border-radius:7px;border:1px solid #c9d7eb;background:#edf2fa;color:#254581;font-size:11px;font-weight:800}
+.favorites-shortcut span{background:#d7e4fa;border-radius:30px;padding:2px 7px}
+.bank-search-count{color:#53647d;font-size:10px;margin:12px 0 18px}
+.bank-card-meta{display:flex;flex-wrap:wrap;gap:8px;justify-content:space-between;align-items:center;margin-top:16px}
+.bank-card-meta>span{font-size:9px;font-weight:800;color:#3b5688;background:#e2eafa;border-radius:20px;padding:6px 9px}
+.favorite-button{display:inline-flex;gap:5px;align-items:center;border:1px solid #c6d5ed;background:#fff;color:#345897;border-radius:20px;padding:6px 9px;font-size:9px;font-weight:800}
+.favorite-button[aria-pressed="true"]{background:#dce8ff;color:#204caa;border-color:#a7bde8}
+.bank-card .verification-note{font-size:9px;min-height:0;margin:8px 0 0;color:#53647d;line-height:1.4}
+.compare-controls{flex-wrap:wrap}
+html[data-theme="dark"] .bank-search,html[data-theme="dark"] .bank-search-count,html[data-theme="dark"] .bank-card .verification-note{color:#c5d2e5}
+html[data-theme="dark"] .bank-search input{background:#22334f;color:#f2f6ff;border-color:#6c82a3}
+html[data-theme="dark"] .bank-search input::placeholder{color:#b8c9de}
+html[data-theme="dark"] .favorites-shortcut{background:#263b5e;color:#e5eeff;border-color:#61799e}
+html[data-theme="dark"] .favorites-shortcut span{background:#49658e;color:#fff}
+html[data-theme="dark"] .bank-card-meta>span{background:#304768;color:#e6eeff}
+html[data-theme="dark"] .favorite-button{background:#263b5e;color:#e6eeff;border-color:#6c84ac}
+html[data-theme="dark"] .favorite-button[aria-pressed="true"]{background:#bed0fb;color:#152c61;border-color:#bed0fb}
+@media(max-width:700px){
+ .nav-links.show{gap:4px;padding:12px 16px 18px;overscroll-behavior:contain}
+ .nav-links.show a{display:flex;align-items:center;min-height:44px;padding:11px 12px;border-radius:7px;font-size:13px;white-space:normal}
+ .nav-links.show a:active{background:#e6eefb}
+ .nav-links.show .mobile-quick-link{display:flex}
+ html[data-theme="dark"] .nav-links.show a:active{background:#304665}
+ .bank-search-controls{gap:12px}.bank-search{max-width:none;flex-basis:100%}
+ .favorites-shortcut{width:100%}
+}
+/* Небольшой отклик без навязчивого движения. */
+@media(prefers-reduced-motion:no-preference){
+ .btn,.header-cta,.product-action,.offer-link,.bank-link,.favorite-button,.favorites-shortcut,.theme-toggle{transition:transform .18s ease,background-color .18s ease,box-shadow .18s ease,color .18s ease}
+ .btn svg,.header-cta svg,.product-action svg,.offer-link svg,.bank-link svg{transition:transform .18s ease}
+ @media(hover:hover){.btn:hover,.header-cta:hover,.product-action:hover,.favorite-button:hover,.favorites-shortcut:hover{transform:translateY(-2px)}.btn:hover svg,.header-cta:hover svg,.product-action:hover svg,.offer-link:hover svg,.bank-link:hover svg{transform:translateX(3px)}}
+ .btn:active,.header-cta:active,.product-action:active,.favorite-button:active,.favorites-shortcut:active{transform:scale(.98)}
+}
