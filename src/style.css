@@ -193,3 +193,24 @@ html:not([data-theme="dark"]) .select-wrap option{background:#fff;color:#1e2c45}
 /* Тёмный текст на светлых кнопках сравнения в тёмной теме. */
 html[data-theme="dark"] .banks-section .bank-link{color:#1c3674;background:#e7efff;border-color:#b6c9f3}
 html[data-theme="dark"] .banks-section .bank-link:hover,html[data-theme="dark"] .banks-section .bank-link:focus-visible{color:#102858;background:#fff;border-color:#8ca9e5}
+
+/* Светло-синий оттенок иллюстраций отделяет карточки от общего фона. */
+html:not([data-theme="dark"]) .table-shell{background:#eaf0fa;border-color:#cbd8ec;box-shadow:0 12px 36px #23375d12}
+html:not([data-theme="dark"]) .table-shell th{background:#dce6f6;color:#263c5a;border-color:#c7d6eb}
+html:not([data-theme="dark"]) .table-shell td{background:#edf2fa;color:#465a74;border-color:#d3dfef}
+html:not([data-theme="dark"]) .table-foot{background:#dfe9f7;color:#435978}
+html:not([data-theme="dark"]) .needs-grid a,
+html:not([data-theme="dark"]) .service-more-grid a,
+html:not([data-theme="dark"]) .instruction-card{background:#edf2fa;border-color:#d2def0}
+html:not([data-theme="dark"]) .needs-grid a:hover,
+html:not([data-theme="dark"]) .service-more-grid a:hover{background:#dfe9fa;border-color:#b4c8e9}
+html:not([data-theme="dark"]) .needs-grid a>span{background:#dbe6fa;color:#244da9}
+html:not([data-theme="dark"]) .category-grid-3d a,
+html:not([data-theme="dark"]) .banks-section .bank-card,
+html:not([data-theme="dark"]) .product-card,
+html:not([data-theme="dark"]) .loan-card{background:#f1f5fb;border-color:#d6e1f0}
+html:not([data-theme="dark"]) .category-grid-3d a:hover,
+html:not([data-theme="dark"]) .banks-section .bank-card:hover,
+html:not([data-theme="dark"]) .product-card:hover,
+html:not([data-theme="dark"]) .loan-card:hover{background:#eaf0fa;border-color:#b8cbea}
+html:not([data-theme="dark"]) .bank-offer-highlight{background:#e4ecfa;border-color:#cfdbef}
