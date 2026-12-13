@@ -190,3 +190,6 @@ html:not([data-theme="dark"]) .service-note,
 html:not([data-theme="dark"]) .table-foot,
 html:not([data-theme="dark"]) .demo-note{color:#4d607b}
 html:not([data-theme="dark"]) .select-wrap option{background:#fff;color:#1e2c45}
+/* Тёмный текст на светлых кнопках сравнения в тёмной теме. */
+html[data-theme="dark"] .banks-section .bank-link{color:#1c3674;background:#e7efff;border-color:#b6c9f3}
+html[data-theme="dark"] .banks-section .bank-link:hover,html[data-theme="dark"] .banks-section .bank-link:focus-visible{color:#102858;background:#fff;border-color:#8ca9e5}
