@@ -216,3 +216,6 @@ html:not([data-theme="dark"]) .loan-card:hover{background:#eaf0fa;border-color:#
 html:not([data-theme="dark"]) .bank-offer-highlight{background:#e4ecfa;border-color:#cfdbef}
 /* Иллюстрация первого экрана остаётся яркой и в тёмной теме. */
 html[data-theme="dark"] .hero-art img{filter:none}
+/* Кнопка первого экрана в палитре светлых карточек. */
+html:not([data-theme="dark"]) .hero .btn-dark{background:#e4ecfa;color:#1c3674;border:1px solid #c3d3ec;box-shadow:0 10px 25px #1d2c4812}
+html:not([data-theme="dark"]) .hero .btn-dark:hover{background:#d7e4f7;color:#102858}
