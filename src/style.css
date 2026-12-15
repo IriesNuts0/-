@@ -341,3 +341,22 @@ html[data-theme="dark"] .fee-calculator h2{color:#eef4ff}html[data-theme="dark"]
 html[data-theme="dark"] .quick-navigation a{background:#263b5e;border-color:#61799e;color:#e5eeff}html[data-theme="dark"] .quick-navigation a:hover{background:#334c70}
 html[data-theme="dark"] .preflight-section h2,html[data-theme="dark"] .information-policy h2,html[data-theme="dark"] .policy-grid h3{color:#eef4ff}html[data-theme="dark"] .preflight-section h2 em,html[data-theme="dark"] .information-policy h2 em{color:#b5c8ed}html[data-theme="dark"] .preflight-card,html[data-theme="dark"] .policy-grid article{background:#17263e;border-color:#344a68}html[data-theme="dark"] .preflight-card label{border-color:#405675;color:#e6eeff}html[data-theme="dark"] .preflight-card>p,html[data-theme="dark"] .policy-grid p,html[data-theme="dark"] .policy-note,html[data-theme="dark"] .share-compare p,html[data-theme="dark"] .share-compare label{color:#c5d2e5}html[data-theme="dark"] .preflight-card button,html[data-theme="dark"] .share-compare button,html[data-theme="dark"] .share-compare input{background:#263b5e;color:#e5eeff;border-color:#61799e}html[data-theme="dark"] .share-compare{border-color:#405675}
 @media(max-width:700px){.quick-navigation{flex-wrap:nowrap;overflow-x:auto;padding:2px 0 8px;scrollbar-width:thin}.quick-navigation a{flex:none;white-space:nowrap}.preflight-section,.information-policy{padding-top:65px}.policy-grid{grid-template-columns:1fr}.share-compare{padding:16px}.share-compare button{min-height:44px}}
+
+/* Компактный первый экран и единая геометрия карточек. */
+.hero{min-height:510px;gap:42px;padding-top:28px;padding-bottom:32px}
+.hero-art{height:370px}
+.hero-actions{gap:10px;flex-wrap:wrap;margin-top:26px}
+.hero-actions .hero-secondary{min-height:48px;padding:12px 14px;gap:8px;border:1px solid #c9d8ed;border-radius:7px;background:#edf2fa;color:#27477c}
+.hero-actions .hero-secondary:hover{background:#dfeafa;color:#1d3970}
+.hero-note{margin-top:28px}
+html[data-theme="dark"] .hero-actions .hero-secondary{background:#263b5e;border-color:#61799e;color:#e5eeff}
+html[data-theme="dark"] .hero-actions .hero-secondary:hover{background:#334c70}
+.banks-section .bank-card,.loans-grid .loan-card,.product-card,.business-services-grid article,.guides-grid article,.policy-grid article{border-radius:12px;padding:24px}
+.banks-section .bank-card,.loans-grid .loan-card,.product-card,.business-services-grid article,.guides-grid article,.policy-grid article{border-width:1px;box-shadow:0 8px 24px #1728540a}
+html[data-theme="dark"] .banks-section .bank-card,html[data-theme="dark"] .loans-grid .loan-card,html[data-theme="dark"] .product-card,html[data-theme="dark"] .business-services-grid article,html[data-theme="dark"] .guides-grid article,html[data-theme="dark"] .policy-grid article{box-shadow:none}
+.selection-advice{margin-top:16px;border:1px solid #d2def0;border-radius:12px;background:#edf2fa;overflow:hidden}
+.selection-advice>summary{list-style:none;cursor:pointer;display:flex;justify-content:space-between;align-items:center;gap:12px;padding:18px 20px;color:#294b85;font-size:12px;font-weight:800}
+.selection-advice>summary::-webkit-details-marker{display:none}.selection-advice[open]>summary span{transform:rotate(45deg)}.selection-advice>summary:focus-visible{outline:3px solid #7191ff;outline-offset:-3px}
+.selection-advice .choose-guide{margin:0;border:0;border-radius:0;border-top:1px solid #d2def0}
+html[data-theme="dark"] .selection-advice{background:#17263e;border-color:#344a68}html[data-theme="dark"] .selection-advice>summary{color:#e5eeff}html[data-theme="dark"] .selection-advice .choose-guide{border-color:#344a68}
+@media(max-width:700px){.hero{min-height:0;padding-top:35px;padding-bottom:24px;gap:25px}.hero-art{height:300px}.hero-actions{gap:8px}.hero-actions .hero-secondary{min-height:44px;font-size:11px}.banks-section .bank-card,.loans-grid .loan-card,.product-card,.business-services-grid article,.guides-grid article,.policy-grid article{padding:20px}}
