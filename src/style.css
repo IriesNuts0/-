@@ -367,3 +367,24 @@ html[data-theme="dark"] .floating-favorites{background:#e9efff;color:#1e3054;bor
 @media(max-width:1000px){.floating-favorites{left:12px;bottom:12px;padding:9px 11px}.floating-favorites span{font-size:10px}}
 @media(max-width:360px){.floating-favorites span{display:none}}
 @media(prefers-reduced-motion:no-preference){.floating-favorites{transition:transform .18s ease,background-color .18s ease}.floating-favorites:active{transform:scale(.97)}@media(hover:hover){.floating-favorites:hover{transform:translateY(-2px)}}}
+
+/* Ненавязчивое движение: содержимое доступно и без анимации. */
+.faq-answer{display:grid;grid-template-rows:0fr;opacity:0;transition:grid-template-rows .25s ease,opacity .2s ease}
+.faq-answer>div{min-height:0;overflow:hidden}.faq-answer.is-open{grid-template-rows:1fr;opacity:1}
+@media(prefers-reduced-motion:no-preference){
+ .card-revealed{animation:card-appear .5s ease-out both}
+ @keyframes card-appear{from{opacity:.55;translate:0 10px}to{opacity:1;translate:0 0}}
+ .hero-art-new img{animation:hero-breathe 10s ease-in-out infinite alternate}
+ @keyframes hero-breathe{from{transform:scale(1)}to{transform:scale(1.025)}}
+ .bank-card,.product-card,.loan-card,.instruction-card,.business-services-grid article{transition:transform .22s ease,box-shadow .22s ease,border-color .22s ease!important}
+ .instruction-card[open]>.instruction-body,.bank-details[open]>.tariff-list,.bank-details[open]>p,.bank-details[open]>a{animation:detail-enter .25s ease-out}
+ @keyframes detail-enter{from{opacity:.5;translate:0 -4px}to{opacity:1;translate:0 0}}
+ @media(hover:hover){.category-grid-3d .category-art img{transition:transform .35s ease}.category-grid-3d a:hover .category-art img{transform:scale(1.045)}.bank-card:hover,.product-card:hover,.loan-card:hover,.business-services-grid article:hover{transform:translateY(-3px);box-shadow:0 14px 35px #233c6a1a}}
+ @supports (interpolate-size:allow-keywords){
+  .bank-details,.instruction-card{interpolate-size:allow-keywords}
+  .bank-details::details-content,.instruction-card::details-content{block-size:0;overflow:clip;content-visibility:hidden;transition:block-size .25s ease,content-visibility .25s allow-discrete}
+  .bank-details[open]::details-content,.instruction-card[open]::details-content{block-size:auto;content-visibility:visible}
+ }
+}
+@media(prefers-reduced-motion:reduce){.faq-answer{transition:none}.hero-art-new img{animation:none}.card-revealed{animation:none}}
+@media(prefers-reduced-motion:reduce){.category-grid-3d a:hover .category-art img,.bank-card:hover,.product-card:hover,.loan-card:hover,.business-services-grid article:hover{transform:none;translate:none}}
